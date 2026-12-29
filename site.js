@@ -7,14 +7,14 @@ const S = {
     legal: 'Impressum и защита данных', play: 'Включить', pause: 'Пауза', go: 'Играть', again: 'Ещё раз', cont: 'Продолжить', chance: 'Шанс выжить', eras: ['Помпеи, 79 год', '«Титаник», 1912', 'Последний день динозавров'],
     youtube: 'Смотреть на YouTube', tiktok: 'Смотреть в TikTok', watch: 'Смотреть', soon: 'Скоро премьера', on: 'Премьера ',
     ask: 'Оставить заявку', fname: 'Как вас зовут', fcontact: 'Куда ответить: почта, Telegram или телефон', fkind: 'Что нужно', ksite: 'Сайт', kfilm: 'Мультик', kgame: 'Игра', kother: 'Другое', fmessage: 'Расскажите о задаче', send: 'Отправить заявку', close: 'Закрыть',
-    fine: 'Имя, контакт и сообщение сохраняются в Google Таблице автора сайта и нужны только для ответа вам. Попросите, и они будут удалены.', sending: 'Отправляю…', sent: 'Заявка отправлена. Ответ придёт на указанный контакт.', failed: m => `Не отправилось. Напишите на ${m}, текст останется здесь.`,
+    fine: 'Имя, контакт и сообщение придут автору сайта на почту через Google и нужны только для ответа вам. Попросите, и они будут удалены.', sending: 'Отправляю…', sent: 'Заявка отправлена. Ответ придёт на указанный контакт.', failed: m => `Не отправилось. Напишите на ${m}, текст останется здесь.`,
     finemail: 'Откроется ваша почта с готовым письмом, останется его отправить. Сам сайт ничего не сохраняет.', sendmail: 'Подготовить письмо', mailed: m => `Письмо ждёт в вашей почтовой программе. Если она не открылась, напишите на ${m}: текст останется здесь.`,
     secs: n => `${n} ${{ one: 'секунду', few: 'секунды' }[new Intl.PluralRules('ru').select(n)] ?? 'секунд'}`, end: n => `Пип прожил ${n}`, best: n => `Рекорд: ${n}` },
   en: { rail: 'Slides', start: 'Start', eps: 'Episodes', gmlabel: 'Game: Pip dodges falling rocks', open: 'Open the site', openapp: 'Open the app', copy: 'Copy the address', copied: 'Address copied',
     legal: 'Legal notice and privacy', play: 'Play', pause: 'Pause', go: 'Play', again: 'Play again', cont: 'Continue', chance: 'Chance to survive', eras: ['Pompeii, 79 AD', 'Titanic, 1912', 'The last day of the dinosaurs'],
     youtube: 'Watch on YouTube', tiktok: 'Watch on TikTok', watch: 'Watch', soon: 'Coming soon', on: 'Premieres on ',
     ask: 'Send a request', fname: 'Your name', fcontact: 'Where to reply: email, Telegram or phone', fkind: 'What you need', ksite: 'Website', kfilm: 'Cartoon', kgame: 'Game', kother: 'Something else', fmessage: 'Tell me about the job', send: 'Send the request', close: 'Close',
-    fine: 'Your name, contact and message are kept in the site author’s Google Sheet and used only to reply to you. Ask, and they will be deleted.', sending: 'Sending…', sent: 'Request sent. The reply will come to the contact you gave.', failed: m => `It did not go through. Write to ${m}, your text stays here.`,
+    fine: 'Your name, contact and message reach the site author by email through Google and are used only to reply to you. Ask, and they will be deleted.', sending: 'Sending…', sent: 'Request sent. The reply will come to the contact you gave.', failed: m => `It did not go through. Write to ${m}, your text stays here.`,
     finemail: 'Your own mail app will open with the message ready to send. The site itself keeps nothing.', sendmail: 'Prepare the email', mailed: m => `The message is waiting in your mail app. If it did not open, write to ${m}: your text stays here.`,
     secs: n => n + (n === 1 ? ' second' : ' seconds'), end: n => `Pip lasted ${n}`, best: n => `Best: ${n}` },
 };
@@ -169,7 +169,7 @@ $('#copy').onclick = async e => {
   catch { getSelection().selectAllChildren(a); } // no clipboard access: the address is selected, ready for Ctrl+C
 };
 
-// ---- requests. They go to the owner's Google Sheet (admin/inbox.gs.txt); until its address is in content.js the form prepares an email instead ----
+// ---- requests. They go to the owner's Google script (admin/inbox.gs.txt), which mails them on; until its address is in content.js the form prepares an email instead ----
 const ask = $('#ask'), form = $('#ask-form'), note = $('#ask-note'), openAsk = e => { e.preventDefault(); note.textContent = ''; ask.showModal(); };
 $('#ask-open').onclick = $('#cta').onclick = openAsk; $('#ask-close').onclick = () => ask.close();
 if (!C.inbox) { $('#ask-fine').dataset.u = 'finemail'; $('#ask-send').dataset.u = 'sendmail'; }
@@ -182,9 +182,9 @@ form.onsubmit = async e => {
   b.disabled = false;
 };
 if (C.inbox && location.protocol === 'https:' && performance.getEntriesByType('navigation')[0]?.type !== 'reload') {
-  // One line per opened page: where from, language, phone or computer. No cookies, no visitor id.
+  // One count per opened page and where the visitor came from. No cookies, no visitor id.
   let from = new URLSearchParams(location.search).get('utm_source') || ''; try { from ||= new URL(document.referrer).hostname; } catch { }
-  navigator.sendBeacon(C.inbox, JSON.stringify({ do: 'visit', from, lang: navigator.language, phone: innerWidth < 900 }));
+  navigator.sendBeacon(C.inbox, JSON.stringify({ do: 'visit', from }));
 }
 
 const q = new URLSearchParams(location.search).get('lang');

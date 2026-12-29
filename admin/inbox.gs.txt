@@ -1,15 +1,8 @@
-// Заявки и посещаемость сайта. Код для Google Таблицы: Расширения → Apps Script.
-// Сначала один раз запустите setup: он создаст листы и покажет ключ заявок.
-const TEXT = v => { const s = String(v ?? '').trim(); return s && "'" + s; }; // апостроф = «это текст»: иначе «=…» станет формулой, а телефон 0151… потеряет ноль
-const store = () => PropertiesService.getScriptProperties();
-
-function setup() {
-  const book = SpreadsheetApp.getActive();
-  if (!book.getSheetByName('Заявки')) book.insertSheet('Заявки').appendRow(['Когда', 'Имя', 'Контакт', 'Что нужно', 'Сообщение']);
-  if (!book.getSheetByName('Визиты')) book.insertSheet('Визиты').appendRow(['Когда', 'Откуда', 'Язык', 'Экран']);
-  if (!store().getProperty('KEY')) store().setProperty('KEY', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
-  console.log('Ключ заявок: ' + store().getProperty('KEY'));
-}
+// Приёмник заявок и посещений сайта для script.google.com. Таблица не нужна.
+// Заявка приходит вам письмом и 7 дней видна в админке, потом удаляется отсюда. Письмо остаётся в почте.
+const WEEK = 7 * 864e5, store = () => PropertiesService.getScriptProperties();
+const day = t => Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+const mail = (subject, text, more) => MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, text, more || {});
 
 function doPost(e) {
   let r;
@@ -18,30 +11,47 @@ function doPost(e) {
 }
 
 function handle(d) {
-  const book = SpreadsheetApp.getActive(), leads = book.getSheetByName('Заявки'), visits = book.getSheetByName('Визиты');
+  const p = store();
   if (d.do === 'visit') {
-    visits.appendRow([new Date(), TEXT(String(d.from ?? '').slice(0, 100)), TEXT(String(d.lang ?? '').slice(0, 12)), d.phone ? 'телефон' : 'компьютер']);
+    const lock = LockService.getScriptLock(); lock.waitLock(5000); // два визита сразу не должны затереть друг друга
+    const k = 'day:' + day(Date.now()), v = Object.assign(Object.create(null), JSON.parse(p.getProperty(k) || '{}')), from = /^[\w.-]{1,60}$/.test(d.from) ? d.from : 'напрямую';
+    const name = from in v || Object.keys(v).length < 40 ? from : 'другие';
+    v[name] = (v[name] || 0) + 1; p.setProperty(k, JSON.stringify(v)); lock.releaseLock();
     return { ok: true };
   }
   if (d.do === 'lead') {
     if (d.website) return { ok: true }; // ловушка для роботов: человек это поле не видит
-    const row = [d.name, d.contact, d.kind, d.message].map(v => String(v ?? '').trim());
-    if (!row[0] || !row[1] || !row[3] || row[0].length > 100 || row[1].length > 200 || row[2].length > 50 || row[3].length > 3000) return { ok: false, error: 'fields' };
+    const [name, contact, kind, message] = [d.name, d.contact, d.kind, d.message].map(v => String(v ?? '').trim());
+    if (!name || !contact || !message || name.length > 100 || contact.length > 200 || kind.length > 50 || message.length > 3000) return { ok: false, error: 'fields' };
     const cache = CacheService.getScriptCache(), n = Number(cache.get('leads')) || 0;
     if (n >= 30) return { ok: false, error: 'busy' }; // не больше 30 заявок в час, защита от спама
     cache.put('leads', String(n + 1), 3600);
-    leads.appendRow([new Date(), ...row.map(TEXT)]);
-    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Новая заявка с сайта', 'Она в таблице: ' + book.getUrl()); } catch (x) { console.error(x); } // заявка уже в таблице; данных клиента в письме нет намеренно
-    return { ok: true };
+    const at = new Date().toISOString(), reply = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(contact) ? { replyTo: contact } : {};
+    const done = [
+      () => p.setProperty('lead:' + at + Utilities.getUuid(), JSON.stringify({ at, name, contact, kind, message })),
+      () => mail(`Заявка с сайта: ${kind}, ${name}`.replace(/\s+/g, ' '), `${message}\n\nИмя: ${name}\nКонтакт: ${contact}\nЧто нужно: ${kind}`, reply),
+    ].map(f => { try { f(); return true; } catch (x) { console.error(x); return false; } });
+    return { ok: done.includes(true) }; // дошла хотя бы одним путём, значит не потеряна
   }
   if (d.do === 'read') {
-    const key = store().getProperty('KEY');
+    let key = p.getProperty('KEY');
+    if (!key && /^[0-9a-f]{64}$/.test(d.key)) { // первая подключившаяся админка становится хозяйкой: до этого адрес знаете только вы
+      try {
+        if (!ScriptApp.getProjectTriggers().length) ScriptApp.newTrigger('clean').timeBased().everyHours(1).create();
+        mail('Заявки с сайта подключены', 'Теперь каждая заявка будет приходить сюда.');
+      } catch (x) { console.error(x); return { ok: false, error: 'access' }; }
+      p.setProperty('KEY', key = d.key);
+    }
     if (!key || d.key !== key) return { ok: false, error: 'key' };
-    const rows = s => s.getDataRange().getValues().slice(1), day = t => Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'yyyy-MM-dd'), since = Date.now() - 30 * 864e5;
-    const days = {}, from = {}, screens = {}, add = (o, k) => { o[k] = (o[k] || 0) + 1; };
-    // shortcut: читает весь лист визитов, при сотнях тысяч строк станет медленно, тогда чистить старые
-    for (const [t, f, , s] of rows(visits)) if (new Date(t) >= since) { add(days, day(t)); add(from, f || 'напрямую'); add(screens, s); }
-    return { ok: true, today: day(Date.now()), sheet: book.getUrl(), days, from, screens, leads: rows(leads).filter(([t]) => new Date(t) >= Date.now() - 7 * 864e5).slice(-200).reverse().map(([t, name, contact, kind, message]) => ({ at: new Date(t).toISOString(), name: String(name), contact: String(contact), kind: String(kind), message: String(message) })) };
+    const all = p.getProperties(), of = s => Object.keys(all).filter(k => k.startsWith(s)).sort().reverse(), days = {}, from = Object.create(null);
+    for (const k of of('day:')) for (const [f, n] of Object.entries(JSON.parse(all[k]))) { days[k.slice(4)] = (days[k.slice(4)] || 0) + n; from[f] = (from[f] || 0) + n; }
+    return { ok: true, today: day(Date.now()), days, from, leads: of('lead:').map(k => JSON.parse(all[k])).filter(l => Date.now() - Date.parse(l.at) < WEEK) };
   }
   return { ok: false, error: 'unknown' };
+}
+
+// Каждый час сама удаляет заявки старше 7 дней и счётчики старше 30 дней
+function clean() {
+  const p = store(), age = s => Date.now() - Date.parse(s);
+  for (const k of p.getKeys()) if (k.startsWith('lead:') && age(k.slice(5, 29)) >= WEEK || k.startsWith('day:') && age(k.slice(4)) >= 31 * 864e5) p.deleteProperty(k);
 }

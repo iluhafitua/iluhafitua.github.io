@@ -1,7 +1,7 @@
 const $ = q => document.querySelector(q), view = $('#view'), saveNote = $('#save-note');
 // h('p', { className: 'hint' }, 'text', node...): text always goes in as text, never as HTML
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter(k => k != null)); return e; };
-let token = sessionStorage.getItem('gh') || '', head, data, was, tab, origin, inbox = null; // origin = every text pair as it is on the site; inbox = the key of the Google Sheet, '' if not connected
+let token = sessionStorage.getItem('gh') || '', head, data, was, tab, origin, inbox = null; // origin = every text pair as it is on the site; inbox = the key of the script that receives requests, '' if there is none yet
 const files = new Map(), shown = new Map(); // new files as base64, and their pictures for this page
 
 $('#newkey').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'Admin iluhafitua.github.io', description: 'Страница администратора моего сайта', target_name: 'iluhafitua', expires_in: 366, contents: 'write', actions_variables: 'write' });
@@ -136,22 +136,26 @@ const worksTab = now => Object.entries(KINDS).map(([k, t]) => h('section', { cla
   data[k].length ? h('div', { className: 'list' }, data[k].map(o => card(data[k], o, k, o === now))) : h('p', { className: 'hint' }, 'Пока пусто: этот слайд на сайте не показывается.')));
 
 // ---- requests and visits ----
-const ask = async (url, key) => { let r; try { r = await (await fetch(url, { method: 'POST', body: JSON.stringify({ do: 'read', key }) })).json(); } catch { throw Error('Таблица не ответила. Проверьте интернет, адрес и что доступ открыт для всех (Anyone).'); } if (!r.ok) throw Error('Таблица не приняла ключ заявок. Скопируйте его из журнала ещё раз.'); return r; };
+const REFUSED = { key: 'Этот приёмник уже подключён с другим ключом. Создайте новый по инструкции ниже.', access: 'Google не дал приёмнику все разрешения. Откройте его в Apps Script, разверните заново и отметьте все разрешения.' };
+const ask = async (url, key) => { let r; try { r = await (await fetch(url, { method: 'POST', body: JSON.stringify({ do: 'read', key }) })).json(); } catch { throw Error('Приёмник заявок не ответил. Проверьте интернет, адрес и что доступ открыт для всех.'); } if (!r.ok) throw Error(REFUSED[r.error] ?? 'Приёмник заявок ответил ошибкой. Проверьте, что в нём код отсюда.'); return r; };
 async function setup() {
-  const code = await (await fetch('inbox.gs.txt')).text(), url = h('input', { type: 'url', required: true, placeholder: 'https://script.google.com/macros/s/…/exec' }), key = h('input', { type: 'password', required: true, autocomplete: 'off' }), note = h('p', { className: 'note', role: 'alert' }), copy = h('button', { type: 'button' }, 'Скопировать код'), area = h('textarea', { className: 'code', readOnly: true, value: code, ariaLabel: 'Код для Apps Script' });
+  const code = await (await fetch('inbox.gs.txt')).text(), url = h('input', { type: 'url', required: true, placeholder: 'https://script.google.com/macros/s/…/exec' }), note = h('p', { className: 'note', role: 'alert' }), copy = h('button', { type: 'button' }, 'Скопировать код'), area = h('textarea', { className: 'code', readOnly: true, value: code, ariaLabel: 'Код приёмника' });
   copy.onclick = async () => { try { await navigator.clipboard.writeText(code); copy.textContent = 'Скопировано'; } catch { area.select(); } };
-  const form = h('form', { className: 'group' }, h('h2', {}, 'Заявки'), h('p', {}, 'Подключите Google Таблицу, и заявки с сайта будут появляться здесь. Пока её нет, форма готовит письмо на вашу почту.'),
-    h('label', {}, 'Адрес веб-приложения', url), h('label', {}, 'Ключ заявок', key), note, h('p', {}, h('button', { className: 'main' }, 'Подключить')),
-    fold('Как создать таблицу с нуля', false, h('ol', {}, h('li', {}, h('a', { href: 'https://sheets.new', target: '_blank', rel: 'noopener' }, 'Создайте таблицу'), ' и откройте в ней «Расширения» → Apps Script.'), h('li', {}, 'Удалите там всё, вставьте код и сохраните.', h('p', {}, copy), area),
-      h('li', {}, 'Вверху выберите функцию setup и нажмите «Выполнить». Google спросит разрешения и предупредит, что приложение не проверено: это ваш же код, нажмите «Дополнительные настройки» и перейдите дальше. В журнале появится ключ заявок.'),
-      h('li', {}, '«Начать развертывание» → «Новое развертывание» → «Веб-приложение». Запуск от вашего имени, доступ у всех. Скопируйте адрес, он заканчивается на /exec.'))));
+  const form = h('form', { className: 'group' }, h('h2', {}, 'Заявки'), h('p', {}, 'Подключите приёмник, и заявки с сайта будут появляться здесь и приходить вам на почту. Пока его нет, форма только готовит письмо в почте клиента.'),
+    h('label', {}, 'Адрес приёмника', url), note, h('p', {}, h('button', { className: 'main' }, 'Подключить')),
+    fold('Как создать приёмник', false, h('ol', {}, h('li', {}, h('a', { href: 'https://script.google.com/create', target: '_blank', rel: 'noopener' }, 'Откройте новый проект Apps Script'), ', удалите там всё, вставьте код и сохраните.', h('p', {}, copy), area),
+      h('li', {}, '«Начать развертывание» → «Новое развертывание» → тип «Веб-приложение». Запуск от вашего имени, доступ у всех.'),
+      h('li', {}, 'Google попросит разрешения, отметьте все. Он предупредит, что приложение не проверено: это ваш же код, нажмите «Дополнительные настройки» и перейдите дальше.'),
+      h('li', {}, 'Скопируйте адрес веб-приложения, он заканчивается на /exec, и вставьте его выше.'))));
   form.onsubmit = async e => {
-    e.preventDefault(); note.textContent = 'Проверяю…'; const u = url.value.trim(), k = key.value.trim();
+    e.preventDefault(); note.textContent = 'Проверяю…'; const u = url.value.trim();
     try {
       if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) throw Error('Адрес должен начинаться с https://script.google.com/macros/s/ и заканчиваться на /exec');
-      await ask(u, k);
-      try { await gh('/actions/variables', 'POST', { name: 'INBOX_KEY', value: k }); } catch (x) { if (x.status !== 409) throw x; await gh('/actions/variables/INBOX_KEY', 'PATCH', { name: 'INBOX_KEY', value: k }); }
-      inbox = k; data.inbox = u; touch(); if (dirty()) saveNote.textContent = 'Таблица подключена. Нажмите «Опубликовать», и заявки с сайта пойдут в неё.'; draw();
+      if (!inbox) { // the receiver remembers the first key it gets, so the key is saved on GitHub before it is used
+        const value = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+        await gh('/actions/variables', 'POST', { name: 'INBOX_KEY', value }); inbox = value;
+      }
+      await ask(u, inbox); data.inbox = u; touch(); if (dirty()) saveNote.textContent = 'Приёмник подключён, проверочное письмо уже у вас на почте. Нажмите «Опубликовать», и форма на сайте заработает.'; draw();
     } catch (x) { note.textContent = x.message; }
   };
   return [form];
@@ -160,9 +164,9 @@ async function setup() {
 const contact = s => { const to = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? 'mailto:' + encodeURIComponent(s).replace('%40', '@') : /^@\w+$/.test(s) ? 'https://t.me/' + s.slice(1) : /^\+?[\d\s()/.-]{6,}$/.test(s) ? 'tel:' + s.replace(/[^+\d]/g, '') : ''; return to ? h('a', { href: to, target: to[0] === 'h' ? '_blank' : '', rel: 'noopener' }, s) : s; };
 async function leads() {
   if (!data.inbox || !inbox) return setup(); const r = await ask(data.inbox, inbox);
-  return [h('section', { className: 'group' }, h('div', { className: 'head' }, h('h2', {}, 'Заявки'), h('a', { href: r.sheet, target: '_blank', rel: 'noopener' }, 'Вся таблица')),
+  return [h('section', { className: 'group' }, h('h2', {}, 'Заявки'),
     r.leads.length ? r.leads.map(l => h('article', { className: 'lead' }, h('h3', {}, l.name), h('p', { className: 'hint' }, `${new Date(l.at).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}, ${l.kind.toLowerCase()}`), h('p', {}, contact(l.contact)), h('p', {}, l.message))) : h('p', {}, 'За неделю новых заявок не было.'),
-    h('p', { className: 'hint' }, 'Здесь последние 7 дней, более старые остаются в таблице.')), visits(r)];
+    h('p', { className: 'hint' }, 'Через 7 дней заявка удаляется отсюда. Письмо с ней остаётся у вас в почте.')), visits(r)];
 }
 function visits(r) {
   const end = Date.parse(r.today + 'T00:00Z'), days = Array.from({ length: 30 }, (_, i) => { const d = new Date(end - (29 - i) * 864e5); return [d.toLocaleDateString('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' }), r.days[d.toISOString().slice(0, 10)] || 0]; });
