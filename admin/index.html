@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self' https://api.github.com https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Управление сайтом</title>
+<link rel="icon" href="../media/icon.jpg">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Управление сайтом</h1>
+  <nav id="tabs" aria-label="Разделы" hidden></nav>
+  <p class="right"><a href="../" target="_blank">Открыть сайт</a><button id="out" type="button" hidden>Выйти</button></p>
+</header>
+
+<main id="main">
+  <form id="login">
+    <h2>Вход</h2>
+    <p>Вход открывает ключ GitHub, который вы создаёте сами и только для этого сайта. Это нужно сделать один раз.</p>
+    <ol>
+      <li><a id="newkey" target="_blank" rel="noopener">Откройте страницу создания ключа</a>. Название, срок и права уже заполнены.</li>
+      <li>В блоке <b lang="en">Repository access</b> выберите <b lang="en">Only select repositories</b> и отметьте <b>iluhafitua.github.io</b>.</li>
+      <li>Внизу нажмите <b lang="en">Generate token</b> и скопируйте ключ. Он начинается с <b>github_pat_</b>.</li>
+      <li>Вставьте его сюда и согласитесь, когда браузер предложит сохранить пароль. Никому его не присылайте.</li>
+    </ol>
+    <input class="gone" type="text" name="username" value="iluhafitua" autocomplete="username" tabindex="-1" aria-hidden="true">
+    <label>Ключ GitHub<input id="key" type="password" autocomplete="current-password" required></label>
+    <p><button class="main">Войти</button></p>
+    <p class="note" id="login-note" role="alert"></p>
+  </form>
+  <div id="view"></div>
+</main>
+
+<footer id="save" hidden>
+  <p id="save-note" role="status"></p>
+  <button class="main" type="button" id="publish">Опубликовать</button>
+</footer>
+<script src="core.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

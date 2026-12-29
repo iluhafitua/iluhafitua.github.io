@@ -30,63 +30,31 @@
 </svg>
 
 <header class="top">
-  <button class="lang" type="button" data-lang="en" lang="en">English</button>
+  <button class="lang" type="button"></button>
 </header>
-
-<nav class="rail" aria-label="Слайды" data-i-label="rail"></nav>
+<nav class="rail"></nav>
 
 <main>
-<section class="slide hero" id="start" data-tone="light" data-name="Начало" data-name-en="Start">
+<section class="slide hero" id="start" data-tone="light">
   <svg class="spark" aria-hidden="true"><use href="#meteor"/></svg>
-  <h1 aria-label="Илья Коновалов" data-i-label="name">
-    <span class="row"><span data-i="first">Илья</span><canvas id="pip-hero" aria-hidden="true"></canvas></span>
-    <span data-i="last">Коновалов</span>
+  <h1>
+    <span class="row"><span data-split="first"></span><canvas id="pip-hero" aria-hidden="true"></canvas></span>
+    <span data-split="last"></span>
   </h1>
   <div class="intro">
-    <p class="lead" data-i="lead">Делаю <a href="#s-motors">сайты</a>, <a href="#what-if">мультики</a> и&nbsp;<a href="#game">игры</a>.</p>
-    <p data-i="studio">Мультфильмы выходят под именем студии Tea Before Doom. Цыплёнок наверху оттуда, его зовут Пип.</p>
-    <p class="acts"><a class="btn" href="#contact" data-i="cta">Обсудить проект</a><span class="hint" data-i="hint">Листайте стрелками, как презентацию</span></p>
+    <p class="lead" data-t="lead"></p>
+    <p data-t="studio"></p>
+    <p class="acts"><a class="btn" href="#contact" data-t="cta"></a><span class="hint" data-t="hint"></span></p>
   </div>
 </section>
 
-<section class="slide work" id="s-motors" data-tone="light" data-name="S.MOTORS">
-  <div class="say">
-    <h2>S.MOTORS</h2>
-    <p class="lead" data-i="sm1">Магазин двигателей и коробок передач для китайских авто.</p>
-    <p data-i="sm2">Устроен как профиль в Instagram: истории сверху, видео, карточки товаров. Покупатель собирает корзину, и заказ приходит менеджеру готовым сообщением в WhatsApp. Есть русская и казахская версии.</p>
-    <p class="acts"><a class="btn" href="https://iluhafitua.github.io/s-motors-shop/" target="_blank" rel="noopener" data-i="open">Открыть сайт</a></p>
-  </div>
-  <div class="show"><div class="screen phone" data-w="390"><iframe inert tabindex="-1" loading="lazy" width="390" height="800" src="https://iluhafitua.github.io/s-motors-shop/" title="S.MOTORS"></iframe></div></div>
-</section>
+<!-- site.js puts one slide per site here -->
 
-<section class="slide work flip" id="boxing" data-tone="light" data-name="Бокс в Костанае" data-name-en="Boxing in Kostanay">
+<section class="slide films" id="what-if" data-tone="dark" data-name="wi">
   <div class="say">
-    <h2 data-i="bx">Бокс в&nbsp;Костанае</h2>
-    <p class="lead" data-i="bx1">Сайт секции для детей от 5 лет и взрослых.</p>
-    <p data-i="bx2">Всё ведёт к одному действию: записаться на бесплатное пробное занятие. Форма складывает ответы в готовое сообщение для WhatsApp, а сам сайт никаких данных не хранит.</p>
-    <p class="acts"><a class="btn" href="https://boxing-kostanay.github.io/" target="_blank" rel="noopener" data-i="open">Открыть сайт</a></p>
-  </div>
-  <div class="show"><div class="screen desk" data-w="1280"><iframe inert tabindex="-1" loading="lazy" width="1280" height="800" src="https://boxing-kostanay.github.io/" title="Бокс в Костанае"></iframe></div></div>
-</section>
-
-<section class="slide work" id="fitguide" data-tone="light" data-name="FitGuide">
-  <div class="say">
-    <h2>FitGuide</h2>
-    <p class="lead" data-i="fg1">Семь программ тренировок и питания: сайт и&nbsp;приложение.</p>
-    <p data-i="fg2">На сайте можно выбрать программу и заглянуть внутрь. Приложение ставится на телефон прямо из браузера: тренировки, меню, калории и прогресс. Три языка: русский, английский, немецкий.</p>
-    <p class="acts"><a class="btn" href="https://iluhafitua.github.io/myfitguide/" target="_blank" rel="noopener" data-i="open">Открыть сайт</a><a class="link" href="https://iluhafitua.github.io/myfitguide/app/" target="_blank" rel="noopener" data-i="openapp">Открыть приложение</a></p>
-  </div>
-  <div class="show pair">
-    <div class="screen desk" data-w="1280"><iframe inert tabindex="-1" loading="lazy" width="1280" height="800" src="https://iluhafitua.github.io/myfitguide/" title="FitGuide"></iframe></div>
-    <div class="screen phone" data-w="390"><iframe inert tabindex="-1" loading="lazy" width="390" height="800" src="https://iluhafitua.github.io/myfitguide/app/" title="FitGuide app"></iframe></div>
-  </div>
-</section>
-
-<section class="slide films" id="what-if" data-tone="dark" data-name="What If…">
-  <div class="say">
-    <h2 lang="en">What If…</h2>
-    <p class="lead" data-i="wi1">Научный мультсериал на английском: Пип пьёт чай, пока рушатся законы физики.</p>
-    <p data-i="wi2">Пять фильмов по 6–8 минут, от сценария до звука. Каждый кадр нарисован кодом.</p>
+    <h2 data-split="wi"></h2>
+    <p class="lead" data-t="wi1"></p>
+    <p data-t="wi2"></p>
     <ul class="list" id="films"></ul>
   </div>
   <div class="show">
@@ -95,37 +63,53 @@
   </div>
 </section>
 
-<section class="slide series" id="survive" data-tone="dark" data-name="Сколько проживёт Пип" data-name-en="How Long Will Pip Last">
+<section class="slide series" id="survive" data-tone="dark" data-name="sv">
   <div class="say">
-    <h2 data-i="sv">Сколько проживёт Пип</h2>
-    <p class="lead" data-i="sv1">Вертикальный сериал для TikTok. Пип попадает в опасную эпоху, а зритель следит за шкалой «Шанс выжить». Десять серий чуть длиннее минуты.</p>
+    <h2 data-split="sv"></h2>
+    <p class="lead" data-t="sv1"></p>
   </div>
-  <ul class="strip" id="episodes" tabindex="0" aria-label="Серии" data-i-label="eps"></ul>
+  <ul class="strip" id="episodes" tabindex="0"></ul>
 </section>
 
-<section class="slide play" id="game" data-tone="dark" data-name="Игра" data-name-en="Game">
+<section class="slide play" id="game" data-tone="dark" data-name="gm">
   <div class="say">
-    <h2 data-i="gm">Чай до конца света</h2>
-    <p class="lead" data-i="gm1">Сыграйте прямо здесь. Уводите Пипа от камней, льда и метеоритов, ловите чай.</p>
-    <p data-i="gm2">Управление: стрелки ← → на клавиатуре или палец на экране.</p>
+    <h2 data-split="gm"></h2>
+    <p class="lead" data-t="gm1"></p>
+    <p data-t="gm2"></p>
   </div>
   <div class="arcade">
-    <canvas id="arcade" role="img" aria-label="Игра: Пип уворачивается от падающих камней" data-i-label="gmlabel"></canvas>
-    <div class="over" id="over"><p id="result" aria-live="polite"></p><button class="btn" type="button" id="go" data-i="gmgo">Играть</button></div>
+    <canvas id="arcade" role="img"></canvas>
+    <div class="over" id="over"><p id="result" aria-live="polite"></p><button class="btn" type="button" id="go"></button></div>
   </div>
 </section>
 
-<section class="slide end" id="contact" data-tone="light" data-name="Связаться" data-name-en="Contact">
+<section class="slide end" id="contact" data-tone="light" data-name="ct">
   <svg class="doom" aria-hidden="true"><use href="#meteor"/></svg>
   <div class="say">
-    <h2 data-i="ct">Напишите, пока чай не остыл</h2>
-    <p class="lead" data-i="ct1">Расскажите, что нужно: сайт, мультик или игра. К какому сроку и какие примеры вам нравятся.</p>
-    <p class="mail"><canvas id="pip-end" aria-hidden="true"></canvas><a id="mail" href="mailto:iluhafitua@gmail.com">iluhafitua@gmail.com</a></p>
-    <p class="acts"><button class="btn" type="button" id="copy" data-i="copy">Скопировать адрес</button><a class="link" href="https://www.youtube.com/@teabeforedoom" target="_blank" rel="noopener">YouTube</a><a class="link" href="https://www.tiktok.com/@iluhafitua" target="_blank" rel="noopener">TikTok</a></p>
+    <h2 data-split="ct"></h2>
+    <p class="lead" data-t="ct1"></p>
+    <p class="mail"><canvas id="pip-end" aria-hidden="true"></canvas><a id="mail"></a></p>
+    <p class="acts"><button class="btn" type="button" id="ask-open" data-u="ask" hidden></button><button class="btn" type="button" id="copy" data-u="copy"></button><a class="link" id="youtube" target="_blank" rel="noopener">YouTube</a><a class="link" id="tiktok" target="_blank" rel="noopener">TikTok</a></p>
   </div>
 </section>
 </main>
 
+<dialog id="ask" aria-labelledby="ask-title">
+  <form id="ask-form">
+    <h3 id="ask-title" data-u="ask"></h3>
+    <label><span data-u="fname"></span><input name="name" required maxlength="100" autocomplete="name"></label>
+    <label><span data-u="fcontact"></span><input name="contact" required maxlength="200"></label>
+    <label><span data-u="fkind"></span><select name="kind"><option data-u="ksite"></option><option data-u="kfilm"></option><option data-u="kgame"></option><option data-u="kother"></option></select></label>
+    <label><span data-u="fmessage"></span><textarea name="message" required maxlength="3000" rows="4"></textarea></label>
+    <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <p class="fine" data-u="fine"></p>
+    <p id="ask-note" role="status"></p>
+    <p class="acts"><button class="btn" data-u="send"></button><button class="link" type="button" id="ask-close" data-u="close"></button></p>
+  </form>
+</dialog>
+
+<!-- a new address every minute: GitHub lets browsers keep files for 10, and a published change must show at once -->
+<script>document.write(`<script src="content.js?${Date.now() / 6e4 | 0}"><\/script>`)</script>
 <script src="pip.js"></script>
 <script src="game.js"></script>
 <script src="site.js"></script>

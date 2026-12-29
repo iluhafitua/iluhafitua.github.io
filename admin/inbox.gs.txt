@@ -1,0 +1,47 @@
+// Заявки и посещаемость сайта. Код для Google Таблицы: Расширения → Apps Script.
+// Сначала один раз запустите setup: он создаст листы и покажет ключ заявок.
+const TEXT = v => { const s = String(v ?? '').trim(); return s && "'" + s; }; // апостроф = «это текст»: иначе «=…» станет формулой, а телефон 0151… потеряет ноль
+const store = () => PropertiesService.getScriptProperties();
+
+function setup() {
+  const book = SpreadsheetApp.getActive();
+  if (!book.getSheetByName('Заявки')) book.insertSheet('Заявки').appendRow(['Когда', 'Имя', 'Контакт', 'Что нужно', 'Сообщение']);
+  if (!book.getSheetByName('Визиты')) book.insertSheet('Визиты').appendRow(['Когда', 'Откуда', 'Язык', 'Экран']);
+  if (!store().getProperty('KEY')) store().setProperty('KEY', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+  console.log('Ключ заявок: ' + store().getProperty('KEY'));
+}
+
+function doPost(e) {
+  let r;
+  try { r = handle(JSON.parse(e.postData.contents)); } catch (x) { console.error(x); r = { ok: false, error: 'bad request' }; }
+  return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function handle(d) {
+  const book = SpreadsheetApp.getActive(), leads = book.getSheetByName('Заявки'), visits = book.getSheetByName('Визиты');
+  if (d.do === 'visit') {
+    visits.appendRow([new Date(), TEXT(String(d.from ?? '').slice(0, 100)), TEXT(String(d.lang ?? '').slice(0, 12)), d.phone ? 'телефон' : 'компьютер']);
+    return { ok: true };
+  }
+  if (d.do === 'lead') {
+    if (d.website) return { ok: true }; // ловушка для роботов: человек это поле не видит
+    const row = [d.name, d.contact, d.kind, d.message].map(v => String(v ?? '').trim());
+    if (!row[0] || !row[1] || !row[3] || row[0].length > 100 || row[1].length > 200 || row[2].length > 50 || row[3].length > 3000) return { ok: false, error: 'fields' };
+    const cache = CacheService.getScriptCache(), n = Number(cache.get('leads')) || 0;
+    if (n >= 30) return { ok: false, error: 'busy' }; // не больше 30 заявок в час, защита от спама
+    cache.put('leads', String(n + 1), 3600);
+    leads.appendRow([new Date(), ...row.map(TEXT)]);
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Заявка с сайта: ' + row[0].replace(/\s+/g, ' '), `${row[2]}\n\n${row[3]}\n\nОтветить: ${row[1]}`); } catch (x) { console.error(x); } // заявка уже в таблице
+    return { ok: true };
+  }
+  if (d.do === 'read') {
+    const key = store().getProperty('KEY');
+    if (!key || d.key !== key) return { ok: false, error: 'key' };
+    const rows = s => s.getDataRange().getValues().slice(1), day = t => Utilities.formatDate(new Date(t), Session.getScriptTimeZone(), 'yyyy-MM-dd'), since = Date.now() - 30 * 864e5;
+    const days = {}, from = {}, screens = {}, add = (o, k) => { o[k] = (o[k] || 0) + 1; };
+    // shortcut: читает весь лист визитов, при сотнях тысяч строк станет медленно, тогда чистить старые
+    for (const [t, f, , s] of rows(visits)) if (new Date(t) >= since) { add(days, day(t)); add(from, f || 'напрямую'); add(screens, s); }
+    return { ok: true, today: day(Date.now()), sheet: book.getUrl(), days, from, screens, leads: rows(leads).slice(-200).reverse().map(([t, name, contact, kind, message]) => ({ at: new Date(t).toISOString(), name: String(name), contact: String(contact), kind: String(kind), message: String(message) })) };
+  }
+  return { ok: false, error: 'unknown' };
+}

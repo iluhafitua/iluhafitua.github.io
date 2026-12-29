@@ -1,107 +1,131 @@
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
-const slides = $$('.slide');
+const C = CONTENT;
 
-// ---- languages: Russian is the page itself, English is here ----
-const EN = {
-  first: 'Ilia', last: 'Konovalov', name: 'Ilia Konovalov', rail: 'Slides', eps: 'Episodes',
-  lead: 'I make <a href="#s-motors">websites</a>, <a href="#what-if">cartoons</a> and&nbsp;<a href="#game">games</a>.',
-  studio: 'The cartoons come out under the studio name Tea Before Doom. The chick up there is from the show, his name is Pip.',
-  cta: 'Discuss a project', hint: 'Use the arrow keys, like in a slide show', open: 'Open the site', openapp: 'Open the app',
-  sm1: 'A shop for engines and gearboxes for Chinese cars.',
-  sm2: 'Built like an Instagram profile: stories on top, videos, product cards. The buyer fills a cart and the order reaches the manager as a ready WhatsApp message. Russian and Kazakh versions.',
-  bx: 'Boxing in&nbsp;Kostanay', bx1: 'A site for a boxing club: children from 5 and adults.',
-  bx2: 'Everything leads to one action: booking a free trial class. The form turns the answers into a ready WhatsApp message, and the site itself stores no data.',
-  fg1: 'Seven training and meal programmes: a site and an&nbsp;app.',
-  fg2: 'On the site you pick a programme and look inside. The app installs on a phone straight from the browser: workouts, menus, calories and progress. Three languages: Russian, English, German.',
-  wi1: 'A science cartoon series: Pip drinks tea while the laws of physics fall apart.',
-  wi2: 'Five films of 6 to 8 minutes, from script to sound. Every frame is drawn in code.',
-  sv: 'How Long Will Pip Last',
-  sv1: 'A vertical series for TikTok, in Russian. Pip lands in a dangerous era while the viewer watches the “chance to survive” meter. Ten episodes, a little over a minute each.',
-  gm: 'Tea before the end of the world', gm1: 'Play it right here. Keep Pip away from rocks, ice and meteors, and catch the tea.',
-  gm2: 'Controls: the ← → keys or a finger on the screen.', gmlabel: 'Game: Pip dodges falling rocks', gmgo: 'Play',
-  ct: 'Write before the tea gets cold', ct1: 'Tell me what you need: a website, a cartoon or a game. When you need it and which examples you like.', copy: 'Copy the address',
-};
+// ---- words of the interface; everything else comes from content.js ----
 const S = {
-  ru: { title: document.title, again: 'Ещё раз', cont: 'Продолжить', copied: 'Адрес скопирован', chance: 'Шанс выжить', eras: ['Помпеи, 79 год', '«Титаник», 1912', 'Последний день динозавров'], play: 'Включить', pause: 'Пауза', watch: 'Смотреть на YouTube', tiktok: 'Смотреть в TikTok', soon: 'Скоро премьера', on: 'Премьера ',
+  ru: { rail: 'Слайды', start: 'Начало', eps: 'Серии', gmlabel: 'Игра: Пип уворачивается от падающих камней', open: 'Открыть сайт', openapp: 'Открыть приложение', copy: 'Скопировать адрес', copied: 'Адрес скопирован',
+    play: 'Включить', pause: 'Пауза', go: 'Играть', again: 'Ещё раз', cont: 'Продолжить', chance: 'Шанс выжить', eras: ['Помпеи, 79 год', '«Титаник», 1912', 'Последний день динозавров'],
+    youtube: 'Смотреть на YouTube', tiktok: 'Смотреть в TikTok', watch: 'Смотреть', soon: 'Скоро премьера', on: 'Премьера ',
+    ask: 'Оставить заявку', fname: 'Как вас зовут', fcontact: 'Куда ответить: почта, Telegram или телефон', fkind: 'Что нужно', ksite: 'Сайт', kfilm: 'Мультик', kgame: 'Игра', kother: 'Другое', fmessage: 'Расскажите о задаче', send: 'Отправить заявку', close: 'Закрыть',
+    fine: 'Имя, контакт и сообщение сохраняются в Google Таблице автора сайта и нужны только для ответа вам. Попросите, и они будут удалены.', sending: 'Отправляю…', sent: 'Заявка отправлена. Ответ придёт на указанный контакт.', failed: m => `Не отправилось. Напишите на ${m}, текст останется здесь.`,
     secs: n => `${n} ${{ one: 'секунду', few: 'секунды' }[new Intl.PluralRules('ru').select(n)] ?? 'секунд'}`, end: n => `Пип прожил ${n}`, best: n => `Рекорд: ${n}` },
-  en: { title: 'Ilia Konovalov: websites, cartoons and games', again: 'Play again', cont: 'Continue', copied: 'Address copied', chance: 'Chance to survive', eras: ['Pompeii, 79 AD', 'Titanic, 1912', 'The last day of the dinosaurs'], play: 'Play', pause: 'Pause', watch: 'Watch on YouTube', tiktok: 'Watch on TikTok', soon: 'Coming soon', on: 'Premieres on ',
+  en: { rail: 'Slides', start: 'Start', eps: 'Episodes', gmlabel: 'Game: Pip dodges falling rocks', open: 'Open the site', openapp: 'Open the app', copy: 'Copy the address', copied: 'Address copied',
+    play: 'Play', pause: 'Pause', go: 'Play', again: 'Play again', cont: 'Continue', chance: 'Chance to survive', eras: ['Pompeii, 79 AD', 'Titanic, 1912', 'The last day of the dinosaurs'],
+    youtube: 'Watch on YouTube', tiktok: 'Watch on TikTok', watch: 'Watch', soon: 'Coming soon', on: 'Premieres on ',
+    ask: 'Send a request', fname: 'Your name', fcontact: 'Where to reply: email, Telegram or phone', fkind: 'What you need', ksite: 'Website', kfilm: 'Cartoon', kgame: 'Game', kother: 'Something else', fmessage: 'Tell me about the job', send: 'Send the request', close: 'Close',
+    fine: 'Your name, contact and message are kept in the site author’s Google Sheet and used only to reply to you. Ask, and they will be deleted.', sending: 'Sending…', sent: 'Request sent. The reply will come to the contact you gave.', failed: m => `It did not go through. Write to ${m}, your text stays here.`,
     secs: n => n + (n === 1 ? ' second' : ' seconds'), end: n => `Pip lasted ${n}`, best: n => `Best: ${n}` },
 };
-const RU = {}; for (const e of $$('[data-i]')) RU[e.dataset.i] ??= e.innerHTML; for (const e of $$('[data-i-label]')) RU[e.dataset.iLabel] = e.getAttribute('aria-label');
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 let lang = 'ru', tr = S.ru;
+const L = o => o[lang] || o.ru; // no English text yet: show the Russian one
+const make = (tag, cls = '', ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const link = (cls, href, text = '') => { const a = make('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+// [word](#slide) or [word](https://...) becomes a link, the rest is plain text
+const rich = (e, s) => e.replaceChildren(...s.split(/(\[[^\]]+\]\((?:#[\w-]+|https:\/\/[^\s)]+)\))/).map(p => { const m = p.match(/^\[([^\]]+)\]\((.+)\)$/); if (!m) return p; const a = m[2][0] === '#' ? make('a', '', m[1]) : link('', m[2], m[1]); a.href = m[2]; return a; }));
 
-// ---- the works; a link appears by itself on the day of the premiere ----
-const FILMS = [
-  { k: 'earth', ru: 'Земля остановилась на секунду', en: 'Earth Stopped for One Second', len: '6:07', yt: 'eLnpUIZjY8w', at: '2026-12-22T07:00+01:00' },
-  { k: 'moon', ru: 'Луна исчезла этой ночью', en: 'The Moon Disappeared Tonight', len: '6:34', yt: 'PZ3nh6yQFvI', at: '2026-12-26T07:00+01:00' },
-  { k: 'hole', ru: 'Вы упали в чёрную дыру', en: 'You Fell Into a Black Hole', len: '7:32', yt: '_LGq-9yA9dE', at: '2027-01-02T07:00+01:00' },
-  { k: 'sun', ru: 'Солнце погасло прямо сейчас', en: 'The Sun Went Out Right Now', len: '7:34', yt: 'LiHE1PgOLEo', at: '2027-01-09T07:00+01:00' },
-  { k: 'planets', ru: 'По минуте на каждой планете', en: 'You Spent One Minute on Every Planet', len: '7:54' },
-];
-const TT = 'https://www.tiktok.com/@iluhafitua';
-const EPISODES = [['Лондон, 1348', 'London, 1348', '2026-12-23'], ['Помпеи, 79 год', 'Pompeii, 79 AD', '2026-12-29'], ['«Титаник», 1912', 'Titanic, 1912', '2027-01-01'], ['Арена Рима', 'The Roman arena', '2027-01-05'], ['Последний день динозавров', 'The last day of the dinosaurs', '2027-01-08'], ['Пираты, 1718', 'Pirates, 1718', '2027-01-12'], ['Пирамида Хеопса', 'The Great Pyramid', '2027-01-15'], ['Бостон, 1919', 'Boston, 1919', '2027-01-19'], ['Викинги, 985 год', 'Vikings, 985', '2027-01-22'], ['Ледниковый период', 'The Ice Age', '2027-01-26']]
-  .map(([ru, en, d], i) => ({ ru, en, at: d + 'T18:00+01:00', url: i ? TT : TT + '/video/7722571907337440534' }));
-const status = (o, url, label) => {
-  if (o.at && new Date(o.at) <= Date.now()) { const a = document.createElement('a'); a.className = 'link'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; return a; }
-  return o.at ? tr.on + new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' }).format(new Date(o.at)) : tr.soon;
-};
-
-const film = $('#film'), toggle = $('#film-toggle'); let cur = 0, wanted = !calm;
-const run = v => v.play().catch(() => { }); // a browser may refuse autoplay; the button still works
-function pick(i) {
-  if (i !== cur || !film.src) { cur = i; film.poster = `media/${FILMS[i].k}.jpg`; film.src = `media/${FILMS[i].k}.mp4`; }
-  $$('#films button').forEach((b, j) => b.setAttribute('aria-pressed', j === cur));
-  film.setAttribute('aria-label', FILMS[cur][lang]);
-  $('#film-status').replaceChildren(status(FILMS[cur], 'https://www.youtube.com/watch?v=' + FILMS[cur].yt, tr.watch));
+// ---- assembly: letters fly in from everywhere, see .fx in style.css ----
+const fly = (e, i, n, far = 1) => { e.style.cssText += `;--x:${((rnd(i * 3 + n) - .5) * 110 * far).toFixed(0)}vw;--y:${((rnd(i * 7 + n) - .5) * 110 * far).toFixed(0)}vh;--r:${((rnd(i * 5 + n) - .5) * 260).toFixed(0)}deg;--d:${(38 * i ** .8).toFixed(0)}ms`; return e; };
+function split(e, s) { // for a screen reader the heading stays one phrase
+  let i = 0; const text = make('span', 'sr', s), show = make('span', ''); show.ariaHidden = 'true';
+  s.split(/( )/).forEach(w => show.append(w === ' ' ? ' ' : make('span', 'w', ...[...w].map(c => fly(make('span', 'ch', c), i++, s.length)))));
+  e.replaceChildren(text, show);
 }
-$('#films').append(...FILMS.map((f, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button"><span></span><span>${f.len}</span></button>`; li.firstChild.onclick = () => { pick(i); wanted = true; run(film); }; return li; }));
-const label = () => { toggle.textContent = film.paused ? tr.play : tr.pause; };
-film.onplay = film.onpause = label;
-toggle.onclick = film.onclick = () => { wanted = film.paused; wanted ? run(film) : film.pause(); };
-new IntersectionObserver(([e]) => e.isIntersecting && wanted ? run(film) : film.pause(), { threshold: .5 }).observe(film);
+const fitText = () => $$('h1,h2').forEach(e => { e.style.fontSize = ''; const need = Math.max(...[...e.querySelectorAll('.w')].map(w => w.offsetWidth)), k = e.clientWidth / need; if (k < 1) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * k * .99}px`; });
 
-$('#episodes').append(...EPISODES.map((e, i) => {
-  const li = document.createElement('li'); li.innerHTML = `<button type="button"><video muted loop playsinline preload="none" poster="media/ep${i + 1}.jpg" src="media/ep${i + 1}.mp4"></video></button><b></b><span></span>`;
-  const b = li.firstChild, v = b.firstChild, start = () => { $$('#episodes video').forEach(o => o !== v && o.pause()); run(v); };
+// ---- a slide per site ----
+const KIT = { // blocks of a page, in % of the screen: x, y, width, height, colour
+  desk: [[3, 4, 94, 9, INK], [6, 21, 40, 10, '#fff'], [6, 35, 30, 6, '#fff'], [6, 46, 18, 10, RED], [54, 20, 40, 38, '#93d9ff'], [6, 66, 27, 27, YEL], [36.5, 66, 27, 27, '#fff'], [67, 66, 27, 27, YEL]],
+  phone: [[5, 3, 90, 7, INK], [5, 13, 90, 30, '#93d9ff'], [5, 46, 70, 5, '#fff'], [5, 53, 52, 4, '#fff'], [5, 60, 42, 22, YEL], [53, 60, 42, 22, '#fff'], [5, 86, 90, 9, RED]],
+};
+function screen(kind, src, name, n, shot) {
+  const s = make('div', 'screen ' + kind), glass = make('div', 'glass'), kit = make('div', 'kit'), w = kind === 'phone' ? 390 : 1280, v = make(shot ? 'img' : 'iframe');
+  v.onload = () => s.classList.add('ready'); v.loading = 'lazy';
+  if (shot) v.alt = name; else { v.inert = true; v.tabIndex = -1; v.width = w; v.height = 800; v.title = name; s.dataset.w = w; }
+  v.src = src; kit.ariaHidden = 'true';
+  KIT[kind].forEach(([x, y, a, b, col], i) => { const k = fly(make('i'), i, n + 11); k.style.cssText += `;left:${x}%;top:${y}%;width:${a}%;height:${b}%;background:${col}`; kit.append(k); });
+  glass.append(v); s.append(kit, glass); return s;
+}
+const STOPS = [[255, 212, 59], [255, 172, 63], [255, 132, 80]], tint = k => { const i = k < .5 ? 0 : 1; return `rgb(${STOPS[i].map((v, j) => Math.round(lerp(v, STOPS[i + 1][j], k * 2 - i)))})`; }; // noon to sunset
+const onLang = []; // everything to rewrite when the language changes
+C.sites.forEach((o, i) => {
+  const s = make('section', `slide work${i % 2 ? ' flip' : ''}`), h = make('h2'), lead = make('p', 'lead'), about = make('p'), open = link('btn', o.url), acts = make('p', 'acts', open), show = make('div', 'show', screen(o.frame, o.shot || o.url, o.name.ru, i * 9, o.shot));
+  s.id = `site-${i + 1}`; s.dataset.tone = 'light'; s.style.background = tint(C.sites.length > 1 ? i / (C.sites.length - 1) : 0);
+  if (o.app) { const a = link('link', o.app); acts.append(a); onLang.push(() => { a.textContent = tr.openapp; }); show.classList.add('pair'); show.append(screen('phone', o.app, o.name.ru, i * 9 + 5)); }
+  onLang.push(() => { split(h, L(o.name)); rich(lead, L(o.lead)); rich(about, L(o.about)); open.textContent = tr.open; });
+  s.append(make('div', 'say', h, lead, about, acts), show); $('#what-if').before(s);
+});
+if (!C.films.length) $('#what-if').remove(); if (!C.episodes.length) $('#survive').remove();
+const slides = $$('.slide');
+slides.forEach(s => { s.label = () => s.dataset.name ? L(C.text[s.dataset.name]) : s.id === 'start' ? tr.start : L(C.sites[s.id.slice(5) - 1].name); });
+
+// ---- cartoons; a link appears by itself on the day of the premiere ----
+const status = o => {
+  if (o.url && (!o.at || new Date(o.at) <= Date.now())) return link('link', o.url, /youtu/.test(o.url) ? tr.youtube : /tiktok/.test(o.url) ? tr.tiktok : tr.watch);
+  return o.at && new Date(o.at) > Date.now() ? tr.on + new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' }).format(new Date(o.at)) : tr.soon;
+};
+const run = v => v.play().catch(() => { }); // a browser may refuse autoplay; the button still works
+if (C.films.length) {
+  const film = $('#film'), toggle = $('#film-toggle'), label = () => { toggle.textContent = film.paused ? tr.play : tr.pause; }; let cur = -1, wanted = !calm;
+  const pick = i => {
+    if (i !== cur) { cur = i; film.poster = C.films[i].poster; film.src = C.films[i].clip; }
+    $$('#films button').forEach((b, j) => b.setAttribute('aria-pressed', j === cur)); film.setAttribute('aria-label', L(C.films[cur].name)); $('#film-status').replaceChildren(status(C.films[cur]));
+  };
+  $('#films').append(...C.films.map((f, i) => { const name = make('span'), b = make('button', '', name, make('span', '', f.len)); b.type = 'button'; b.onclick = () => { pick(i); wanted = true; run(film); }; onLang.push(() => { name.textContent = L(f.name); }); return make('li', '', b); }));
+  film.onplay = film.onpause = label;
+  toggle.onclick = film.onclick = () => { wanted = film.paused; wanted ? run(film) : film.pause(); };
+  new IntersectionObserver(([e]) => e.isIntersecting && wanted ? run(film) : film.pause(), { threshold: .5 }).observe(film);
+  onLang.push(() => { pick(Math.max(0, cur)); label(); });
+}
+$('#episodes')?.append(...C.episodes.map((o, i) => {
+  const v = make('video'), b = make('button', '', v), name = make('b'), st = make('span'), li = make('li', '', b, name, st), start = () => { $$('#episodes video').forEach(x => x !== v && x.pause()); run(v); };
+  v.muted = v.loop = v.playsInline = true; v.preload = 'none'; v.poster = o.poster; v.src = o.clip; b.type = 'button';
+  li.style.cssText = `--i:${Math.min(i, 7)};--d:${(70 * i ** .7).toFixed(0)}ms`;
   b.onclick = () => v.paused ? start() : v.pause();
   if (!calm) { b.onpointerenter = q => q.pointerType === 'mouse' && start(); b.onpointerleave = q => q.pointerType === 'mouse' && v.pause(); }
   new IntersectionObserver(([q]) => q.isIntersecting || v.pause()).observe(v);
+  onLang.push(() => { b.setAttribute('aria-label', L(o.name)); name.textContent = L(o.name); st.replaceChildren(status(o)); });
   return li;
 }));
 
+$('#mail').textContent = C.email; $('#mail').href = 'mailto:' + C.email;
+for (const k of ['youtube', 'tiktok']) C[k] ? $('#' + k).href = C[k] : $('#' + k).remove();
+
+$('.rail').append(...slides.map(s => { const a = make('a'); a.href = '#' + s.id; return a; })); $('.rail').insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#meteor"/></svg>');
 function setLang(l) {
-  lang = l; tr = S[l]; document.documentElement.lang = l; document.title = tr.title;
-  const D = l === 'en' ? EN : RU;
-  for (const e of $$('[data-i]')) e.innerHTML = D[e.dataset.i];
-  for (const e of $$('[data-i-label]')) e.setAttribute('aria-label', D[e.dataset.iLabel]);
+  lang = l; tr = S[l]; document.documentElement.lang = l; document.title = L(C.text.title);
+  $$('[data-t]').forEach(e => rich(e, L(C.text[e.dataset.t]))); $$('[data-split]').forEach(e => split(e, L(C.text[e.dataset.split]))); $$('[data-u]').forEach(e => { e.textContent = tr[e.dataset.u]; });
+  onLang.forEach(f => f());
   const b = $('.lang'); b.textContent = l === 'en' ? 'Русский' : 'English'; b.lang = b.dataset.lang = l === 'en' ? 'ru' : 'en';
-  slides.forEach((s, i) => $$('.rail a')[i].setAttribute('aria-label', l === 'en' && s.dataset.nameEn || s.dataset.name));
-  $$('#films li').forEach((li, i) => { li.querySelector('span').textContent = FILMS[i][l]; });
-  $$('#episodes li').forEach((li, i) => { const e = EPISODES[i]; li.querySelector('button').setAttribute('aria-label', e[l]); li.querySelector('b').textContent = e[l]; li.querySelector('span').replaceChildren(status(e, e.url, tr.tiktok)); });
-  pick(cur); label(); if (game?.over) finish(); else if (game?.t) $('#go').textContent = tr.cont; $('#copy').textContent = D.copy;
+  $('.rail').setAttribute('aria-label', tr.rail); $$('.rail a').forEach((a, i) => a.setAttribute('aria-label', slides[i].label())); $('#episodes')?.setAttribute('aria-label', tr.eps); $('#arcade').setAttribute('aria-label', tr.gmlabel);
+  if (game?.over) finish(); else $('#go').textContent = game?.t ? tr.cont : tr.go;
+  fitText();
 }
 $('.lang').onclick = e => { setLang(e.currentTarget.dataset.lang); store.set('lang', lang); };
 
 // ---- slides ----
-$('.rail').innerHTML = slides.map(s => `<a href="#${s.id}"></a>`).join('') + '<svg aria-hidden="true"><use href="#meteor"/></svg>';
+// A slide puts itself together when it comes into view and falls apart, unseen, once it has left.
+if (!calm) { document.documentElement.classList.add('fx'); const io = new IntersectionObserver(es => es.forEach(({ target: t, intersectionRatio: r }) => { if (r >= .3) t.classList.add('in'); else if (r < .01) t.classList.remove('in'); }), { threshold: [.01, .3] }); slides.forEach(s => io.observe(s));
+  // Tab into a slide that is still in pieces: put it together at once, or the focus lands on something nobody sees
+  document.addEventListener('focusin', e => { const s = e.target.closest('.slide:not(.in)'); if (s) { s.classList.add('in'); s.getAnimations({ subtree: true }).forEach(a => a.finish()); e.target.scrollIntoView({ block: 'center' }); } }); }
 const now = () => slides.reduce((best, s, i) => Math.abs(s.getBoundingClientRect().top) < Math.abs(slides[best].getBoundingClientRect().top) ? i : best, 0);
 let here = -1;
 const track = () => {
   const i = now(), d = document.documentElement; $('.rail').style.setProperty('--p', Math.min(1, scrollY / Math.max(1, d.scrollHeight - innerHeight)));
   if (i !== here) { here = i; document.body.dataset.tone = slides[i].dataset.tone; $$('.rail a').forEach((a, j) => j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); if (slides[i].id !== 'game') pauseGame(); }
 };
-addEventListener('scroll', track, { passive: true }); addEventListener('resize', track);
+addEventListener('scroll', track, { passive: true }); addEventListener('resize', () => { fitText(); track(); });
+let goal = null, goalEnd; // quick presses add up while the page is still gliding
 addEventListener('keydown', e => {
-  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !matchMedia('(min-width:900px) and (min-height:640px)').matches) return;
+  if (e.defaultPrevented || $('#ask').open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !matchMedia('(min-width:900px) and (min-height:640px)').matches) return;
   const d = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
   if (!d || /^Arrow(Left|Right)$/.test(e.key) && e.target.closest?.('.strip')) return;
-  e.preventDefault(); slides[Math.max(0, Math.min(slides.length - 1, now() + d))].scrollIntoView();
+  e.preventDefault(); goal = Math.max(0, Math.min(slides.length - 1, (goal ?? now()) + d)); slides[goal].scrollIntoView(); clearTimeout(goalEnd); goalEnd = setTimeout(() => { goal = null; }, 700);
 });
 
 // ---- live screens of the sites, shrunk to their frames ----
-const fit = new ResizeObserver(es => es.forEach(({ target: t }) => { t.firstElementChild.style.transform = `scale(${Math.max(t.clientWidth / t.dataset.w, t.clientHeight / 800)})`; }));
-$$('.screen').forEach(s => fit.observe(s));
+const fit = new ResizeObserver(es => es.forEach(({ target: t }) => { t.querySelector('iframe').style.transform = `scale(${Math.max(t.clientWidth / t.dataset.w, t.clientHeight / 800)})`; }));
+$$('.screen[data-w]').forEach(s => fit.observe(s));
 
 // ---- Pip on the letters ----
 let mx = innerWidth * .8, my = 0; addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
@@ -137,9 +161,25 @@ cv.onpointermove = e => { if (aim != null) point(e); }; cv.onpointerup = cv.onpo
 // ---- mail ----
 $('#copy').onclick = async e => {
   const b = e.currentTarget, a = $('#mail');
-  try { await navigator.clipboard.writeText(a.textContent); b.textContent = tr.copied; setTimeout(() => { b.textContent = lang === 'en' ? EN.copy : RU.copy; }, 2000); }
+  try { await navigator.clipboard.writeText(a.textContent); b.textContent = tr.copied; setTimeout(() => { b.textContent = tr.copy; }, 2000); }
   catch { getSelection().selectAllChildren(a); } // no clipboard access: the address is selected, ready for Ctrl+C
 };
 
+// ---- requests and visits go to the owner's Google Sheet (admin/inbox.gs.txt); without its address in content.js both are off ----
+if (C.inbox) {
+  const box = $('#ask'), form = $('#ask-form'), note = $('#ask-note');
+  $('#ask-open').hidden = false; $('#copy').className = 'link';
+  $('#ask-open').onclick = () => { note.textContent = ''; box.showModal(); }; $('#ask-close').onclick = () => box.close();
+  form.onsubmit = async e => {
+    e.preventDefault(); const b = form.querySelector('.btn'), d = Object.fromEntries(new FormData(form)); b.disabled = true; note.textContent = tr.sending;
+    try { const r = await (await fetch(C.inbox, { method: 'POST', body: JSON.stringify({ do: 'lead', ...d }) })).json(); if (!r.ok) throw 0; form.reset(); note.textContent = tr.sent; }
+    catch { note.textContent = tr.failed(C.email); }
+    b.disabled = false;
+  };
+  // One line per opened page: where from, language, phone or computer. No cookies, no visitor id.
+  const p = new URLSearchParams(location.search); let from = p.get('utm_source') || ''; try { from ||= new URL(document.referrer).hostname; } catch { }
+  if (location.protocol === 'https:' && performance.getEntriesByType('navigation')[0]?.type !== 'reload') navigator.sendBeacon(C.inbox, JSON.stringify({ do: 'visit', from, lang: navigator.language, phone: innerWidth < 900 }));
+}
+
 const q = new URLSearchParams(location.search).get('lang');
-setLang(S[q] ? q : store.get('lang') || (/^(ru|kk|uk|be)/.test(navigator.language) ? 'ru' : 'en')); track();
+setLang(S[q] ? q : store.get('lang') || (/^(ru|kk|uk|be)/.test(navigator.language) ? 'ru' : 'en')); track(); document.fonts.ready.then(fitText);

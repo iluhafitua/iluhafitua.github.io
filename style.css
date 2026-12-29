@@ -10,6 +10,8 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--sky)}
 body{font:400 clamp(17px,1.25vw,21px)/1.5 'PT Sans','Helvetica Neue',Arial,sans-serif;color:var(--ink);overflow-x:clip}
 .defs{position:absolute}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.w{display:inline-block;white-space:nowrap}.ch{display:inline-block;white-space:pre}
 h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
 h2{font-size:clamp(32px,min(4.4vw,7.6vh),76px);overflow-wrap:break-word}
 p{text-wrap:pretty}
@@ -22,7 +24,7 @@ video,canvas,iframe{display:block;border:0}
 /* a day going down: morning, noon, sunset, night, and the meteor */
 .slide{position:relative;min-height:100svh;padding:clamp(72px,10vh,110px) calc(var(--pad) + 24px) clamp(40px,7vh,80px) var(--pad);display:grid;align-content:center;overflow:clip}
 .slide[data-tone=dark]{color:#fff}
-#start{background:var(--sky)}#s-motors{background:var(--yolk)}#boxing{background:#ffac3f}#fitguide{background:#ff8450}
+#start{background:var(--sky)}
 #what-if{background:var(--night)}#survive{background:#1d1446}#game{background:#3b1238}#contact{background:#ff6a3d}
 
 .say{display:grid;gap:clamp(12px,2vh,20px);align-content:center;justify-items:start}
@@ -44,8 +46,8 @@ body[data-tone=dark] .rail{color:#fff}
 .rail svg{position:absolute;left:-9px;top:-21px;width:44px;height:44px;pointer-events:none;transform:translateY(calc(var(--p,0) * (min(56vh,480px) - 26px)))}
 
 .hero h1{font-size:min(12vw,25vh);line-height:.98}
-.hero h1 span{display:block}
-.hero .row{display:flex!important;align-items:flex-end;gap:.12em}
+.hero h1>span{display:block}
+.hero .row{display:flex;align-items:flex-end;gap:.12em}
 #pip-hero{width:1.75em;height:1.75em;margin:-.5em 0 -.64em;position:relative;z-index:1}
 .spark{position:absolute;width:clamp(54px,7vw,110px);aspect-ratio:1;right:calc(var(--pad) + 9vw);top:clamp(76px,13vh,130px)}
 .intro{display:grid;gap:12px;margin-top:clamp(20px,4vh,44px);justify-items:start}
@@ -54,15 +56,18 @@ body[data-tone=dark] .rail{color:#fff}
 
 .work,.films{gap:clamp(28px,4.5vw,84px)}
 .show{display:grid;justify-items:center;align-content:center;min-width:0}
-.screen{position:relative;overflow:hidden;border:var(--line);background:#fff;width:100%}
-.screen iframe{transform-origin:0 0}
-.phone{aspect-ratio:390/800;border-radius:34px;max-width:min(74vw,320px)}
-.desk{aspect-ratio:1280/800;border-radius:14px}
+.screen{position:relative;border:var(--line);background:#fff;width:100%}
+.glass{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#fff}
+.screen .glass{border-radius:calc(var(--rad) - 5px)}
+.screen iframe{transform-origin:0 0}.screen img{width:100%;height:100%;object-fit:cover;object-position:top}
+.kit{position:absolute;inset:0}.kit i{position:absolute;border:3px solid var(--ink);border-radius:7px}
+.phone{aspect-ratio:390/800;--rad:34px;border-radius:34px;max-width:min(74vw,320px)}
+.desk{aspect-ratio:1280/800;--rad:14px;border-radius:14px}
 .pair{position:relative;padding:0 0 7% 0}
-.pair .phone{position:absolute;right:-1%;bottom:0;width:23%;border-radius:20px}
+.pair .phone{position:absolute;right:-1%;bottom:0;width:23%;--rad:20px;border-radius:20px}.pair .phone .kit i{border-width:2px;border-radius:4px}
 .pair .desk{width:90%;justify-self:start}
 
-.list{width:100%;max-width:36em;border-top:2px solid rgba(255,255,255,.28)}
+.list{width:100%;max-width:36em;max-height:46vh;overflow-y:auto;scrollbar-color:rgba(255,255,255,.5) transparent;border-top:2px solid rgba(255,255,255,.28)}
 .list button{width:100%;display:flex;justify-content:space-between;gap:20px;text-align:left;padding:11px 0;border-bottom:2px solid rgba(255,255,255,.28);line-height:1.3}
 .list button[aria-pressed=true]{color:var(--yolk);font-weight:700}
 .list span+span{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -73,7 +78,7 @@ body[data-tone=dark] .rail{color:#fff}
 .series{padding-right:0;gap:clamp(20px,4vh,40px)}
 .series .say{padding-right:calc(var(--pad) + 24px)}
 .series .say p{max-width:44em}
-.strip{display:flex;gap:18px;overflow-x:auto;padding:4px 60px 14px 4px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);scroll-snap-type:x proximity;scrollbar-color:rgba(255,255,255,.5) transparent}
+.strip{display:flex;gap:18px;overflow:auto hidden;padding:4px 60px 14px 4px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);scroll-snap-type:x proximity;scrollbar-color:rgba(255,255,255,.5) transparent}
 .strip li{flex:none;scroll-snap-align:start;scroll-margin-left:4px;width:calc(min(46vh,440px) * 9 / 16)}
 .strip button{display:block;width:100%;border-radius:16px}
 .strip video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#000}
@@ -116,4 +121,44 @@ body[data-tone=dark] .rail{color:#fff}
   .mail{font-size:min(6.1vw,44px)}
   .strip li{width:min(56vw,240px)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+
+#ask{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(20px,4vw,36px);border:var(--line);border-radius:24px;background:#fff;color:var(--ink);overflow:auto}
+#ask::backdrop{background:rgba(11,16,48,.6)}
+#ask h3{font-family:var(--display);font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em}
+#ask form{display:grid;gap:14px}
+#ask label{display:grid;gap:5px;font-weight:700}
+#ask input,#ask select,#ask textarea{font:400 17px/1.4 'PT Sans',Arial,sans-serif;color:inherit;width:100%;padding:11px 13px;border:2px solid var(--ink);border-radius:10px;background:#fff;resize:vertical}
+#ask .trap{position:absolute;left:-9999px}
+#ask .fine{font-size:.85em;line-height:1.4}
+#ask-note:empty{display:none}#ask-note{font-weight:700}
+
+/* ---- assembly. .fx is on <html> unless the visitor asked for less motion; .in is on the slide in view ----
+   The heading and the slide's main object move together, the text follows, the live site shows once its frame is built. */
+.fx .slide:not(.in) .ch,.fx .slide:not(.in) .kit i{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.fx .slide.in .ch{transition:transform .62s cubic-bezier(.25,1.25,.45,1) var(--d),opacity .12s var(--d)}
+.fx .slide.in .kit i{transition:transform .6s cubic-bezier(.25,1.2,.45,1) calc(var(--d) + 60ms),opacity .12s calc(var(--d) + 60ms)}
+.fx .glass{opacity:0}
+.fx .slide.in .ready .glass{opacity:1;transition:opacity .3s .85s}
+.fx .slide:not(.in) .screen{transform:scale(.9);opacity:0}
+.fx .slide.in .screen{transition:transform .5s cubic-bezier(.2,.9,.3,1),opacity .2s}
+.fx .slide:not(.in) :is(.say>p:not(.mail),.intro>p,.list,.under){opacity:0;transform:translateY(22px)}
+.fx .slide.in :is(.say>p:not(.mail),.intro>p,.list,.under){transition:transform .45s cubic-bezier(.2,.9,.3,1) .28s,opacity .3s .28s}
+/* cartoon iris */
+.fx .slide:not(.in) #film{clip-path:circle(0 at 50% 50%)}
+.fx .slide.in #film{clip-path:circle(72% at 50% 50%);transition:clip-path .8s cubic-bezier(.6,0,.3,1) .1s}
+/* cards dealt from one pile */
+.fx .slide:not(.in) .strip li{opacity:0;transform:translateX(calc(var(--i) * -100% - var(--i) * 18px)) rotate(calc(var(--i) * 4deg - 12deg))}
+.fx .slide.in .strip li{transition:transform .6s cubic-bezier(.2,1,.3,1) var(--d),opacity .15s}
+.fx .slide:not(.in) .arcade{transform:translateY(-120vh) rotate(-5deg)}
+.fx .slide.in .arcade{transition:transform .75s cubic-bezier(.3,1.25,.5,1) .05s}
+/* Pip lands on the letters after they are in place */
+.fx .slide:not(.in) :is(#pip-hero,#pip-end){transform:translateY(-110vh)}
+.fx .slide.in :is(#pip-hero,#pip-end){transition:transform .6s cubic-bezier(.35,1.2,.55,1) .42s}
+.fx .slide:not(.in) .spark{transform:translate(40vw,-50vh)}
+.fx .slide.in .spark{transition:transform 1s cubic-bezier(.2,.8,.3,1)}
+/* the last meteor speeds up, and the text jumps when it hits */
+.fx .slide:not(.in) .doom{transform:translate(70%,-70%) scale(.2)}
+.fx .slide.in .doom{transition:transform .7s cubic-bezier(.55,0,.9,.6)}
+.fx .end.in .say{animation:jolt .4s .7s}
+@keyframes jolt{20%{transform:translate(-9px,12px) rotate(-.6deg)}45%{transform:translate(7px,-7px) rotate(.4deg)}70%{transform:translate(-4px,3px)}}
+@media(prefers-reduced-motion:reduce){.kit{display:none}html{scroll-behavior:auto}.btn{transition:none}}
