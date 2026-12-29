@@ -5,14 +5,16 @@
 @font-face{font-family:'PT Sans';font-weight:700;font-display:swap;src:url(fonts/ptsans-700-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'PT Sans';font-weight:700;font-display:swap;src:url(fonts/ptsans-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-:root{--ink:#17120f;--yolk:#ffd43b;--sky:#93d9ff;--night:#0b1030;--line:5px solid var(--ink);--pad:clamp(20px,5vw,88px);--display:Unbounded,'Arial Black',sans-serif}
+/* a street at night: every slide is a sign with its own --neon, and its light falls on the brick wall */
+:root{color-scheme:dark;--ink:#0b0616;--neon:#ff2fa0;--pad:clamp(20px,5vw,88px);--display:Unbounded,'Arial Black',sans-serif}
+body,.slide{--tube:color-mix(in srgb,var(--neon) 40%,#fff);--glow:0 0 0 2px var(--neon),0 0 14px var(--neon),0 0 56px color-mix(in srgb,var(--neon) 45%,transparent)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--sky)}
-body{font:400 clamp(17px,1.25vw,21px)/1.5 'PT Sans','Helvetica Neue',Arial,sans-serif;color:var(--ink);overflow-x:clip}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--ink)}
+body{font:400 clamp(17px,1.25vw,21px)/1.5 'PT Sans','Helvetica Neue',Arial,sans-serif;color:#f3edff;overflow-x:clip}
 .defs{position:absolute}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .w{display:inline-block;white-space:nowrap}.ch{display:inline-block;white-space:pre}
-h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;--lit:color-mix(in srgb,var(--neon) 18%,#fff);--halo:0 0 .1em var(--neon),0 0 .34em var(--neon),0 0 .9em color-mix(in srgb,var(--neon) 60%,transparent);color:var(--lit);-webkit-text-stroke:.05em var(--neon);paint-order:stroke fill;text-shadow:var(--halo)}
 h2{font-size:clamp(32px,min(4.4vw,7.6vh),76px);overflow-wrap:break-word}
 p{text-wrap:pretty}
 a{color:inherit;text-underline-offset:.16em;text-decoration-thickness:2px}
@@ -21,25 +23,23 @@ ul{list-style:none;padding:0}
 video,canvas,iframe{display:block;border:0}
 :focus-visible{outline:4px solid currentColor;outline-offset:4px}
 
-/* a day going down: morning, noon, sunset, night, and the meteor */
-.slide{position:relative;min-height:100svh;padding:clamp(72px,10vh,110px) calc(var(--pad) + 24px) clamp(40px,7vh,80px) var(--pad);display:grid;align-content:center;overflow:clip}
-.slide[data-tone=dark]{color:#fff}
-#start{background:var(--sky)}
-#what-if{background:var(--night)}#survive{background:#1d1446}#game{background:#3b1238}#contact{background:#ff6a3d}
+.slide{position:relative;min-height:100svh;padding:clamp(72px,10vh,110px) calc(var(--pad) + 24px) clamp(40px,7vh,80px) var(--pad);display:grid;align-content:center;overflow:clip;isolation:isolate;background:color-mix(in srgb,var(--neon) 5%,var(--ink))}
+.slide::before,.slide::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(62% 78% at 34% 46%,color-mix(in srgb,var(--neon) 30%,transparent),transparent)}
+.slide::after{background:radial-gradient(70% 90% at 36% 46%,color-mix(in srgb,var(--neon) 34%,transparent),color-mix(in srgb,var(--neon) 5%,transparent));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='88'%3E%3Cpath d='M0 1H132M0 45H132M1 0V44M67 44V88' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='88'%3E%3Cpath d='M0 1H132M0 45H132M1 0V44M67 44V88' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+#start,#contact{--neon:#ff2fa0}#what-if{--neon:#35b6ff}#survive{--neon:#b46bff}#game{--neon:#ffe52e}
 
 .say{display:grid;gap:clamp(12px,2vh,20px);align-content:center;justify-items:start}
 .say p{max-width:34em}
 .lead{font-size:1.32em;line-height:1.35;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:6px}
-.btn{display:inline-block;background:var(--ink);color:#fff;font-weight:700;font-size:1.1em;line-height:1.2;text-decoration:none;padding:16px 28px 17px;border-radius:999px;transition:transform .12s ease-out}
-.link{font-weight:700;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px;padding:10px 0;text-align:left}
+.btn{display:inline-block;background:var(--neon);color:var(--ink);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 55%,transparent);font-weight:700;font-size:1.1em;line-height:1.2;text-decoration:none;padding:16px 28px 17px;border-radius:999px;transition:transform .12s ease-out}
+.link{font-weight:700;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px;padding:10px 0;text-align:left;text-decoration-color:var(--neon)}
 .btn:active{transform:scale(.97)}
 @media(hover:hover){.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}}
 
 .top{position:fixed;z-index:5;top:max(16px,env(safe-area-inset-top));right:var(--pad)}
-.lang{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:999px;font-weight:700;font-size:16px;line-height:1;padding:12px 18px}
-.rail{position:fixed;z-index:4;right:18px;top:50%;height:min(56vh,480px);transform:translateY(-50%);display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
-body[data-tone=dark] .rail{color:#fff}
+.lang{background:var(--ink);color:#fff;border:2px solid var(--neon);border-radius:999px;font-weight:700;font-size:16px;line-height:1;padding:12px 18px}
+.rail{position:fixed;z-index:4;right:18px;top:50%;height:min(56vh,480px);transform:translateY(-50%);display:flex;flex-direction:column;justify-content:space-between;color:var(--neon)}
 .rail::before{content:'';position:absolute;left:50%;top:12px;bottom:12px;width:3px;margin-left:-1.5px;background:currentColor;opacity:.45}
 .rail a{position:relative;width:26px;height:26px;display:grid;place-items:center}
 .rail a::before{content:'';width:11px;height:11px;border-radius:50%;background:currentColor}
@@ -48,6 +48,7 @@ body[data-tone=dark] .rail{color:#fff}
 .hero h1{font-size:min(12vw,25vh);line-height:.98}
 .hero h1>span{display:block}
 .hero .row{display:flex;align-items:flex-end;gap:.12em}
+#pip-hero,#pip-end{filter:drop-shadow(0 0 2px var(--neon)) drop-shadow(0 0 2px var(--neon)) drop-shadow(0 0 16px var(--neon))} /* his ink outline is lost on a dark wall */
 #pip-hero{width:1.75em;height:1.75em;margin:-.5em 0 -.64em;position:relative;z-index:1}
 .spark{position:absolute;width:clamp(54px,7vw,110px);aspect-ratio:1;right:calc(var(--pad) + 9vw);top:clamp(76px,13vh,130px)}
 .intro{display:grid;gap:12px;margin-top:clamp(20px,4vh,44px);justify-items:start}
@@ -56,46 +57,46 @@ body[data-tone=dark] .rail{color:#fff}
 
 .work,.films{gap:clamp(28px,4.5vw,84px)}
 .show{display:grid;justify-items:center;align-content:center;min-width:0}
-.screen{position:relative;border:var(--line);background:#fff;width:100%}
+.screen{position:relative;border:4px solid var(--tube);box-shadow:var(--glow);background:var(--ink);width:100%}
 .glass{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#fff}
-.screen .glass{border-radius:calc(var(--rad) - 5px)}
+.screen .glass{border-radius:calc(var(--rad) - 4px)}
 .screen iframe{transform-origin:0 0}.screen img{width:100%;height:100%;object-fit:cover;object-position:top}
-.kit{position:absolute;inset:0}.kit i{position:absolute;border:3px solid var(--ink);border-radius:7px}
+.kit{position:absolute;inset:0}.kit i{position:absolute;border:3px solid var(--neon);border-radius:7px}.kit i:nth-child(3n+1){background:color-mix(in srgb,var(--neon) 55%,transparent)}
 .phone{aspect-ratio:390/800;--rad:34px;border-radius:34px;max-width:min(74vw,320px)}
 .desk{aspect-ratio:1280/800;--rad:14px;border-radius:14px}
 .pair{position:relative;padding:0 0 7% 0}
 .pair .phone{position:absolute;right:-1%;bottom:0;width:23%;--rad:20px;border-radius:20px}.pair .phone .kit i{border-width:2px;border-radius:4px}
 .pair .desk{width:90%;justify-self:start}
 
-.list{width:100%;max-width:36em;max-height:46vh;overflow-y:auto;scrollbar-color:rgba(255,255,255,.5) transparent;border-top:2px solid rgba(255,255,255,.28)}
-.list button{width:100%;display:flex;justify-content:space-between;gap:20px;text-align:left;padding:11px 0;border-bottom:2px solid rgba(255,255,255,.28);line-height:1.3}
-.list button[aria-pressed=true]{color:var(--yolk);font-weight:700}
+.list{width:100%;max-width:36em;max-height:46vh;overflow-y:auto;scrollbar-color:var(--neon) transparent;border-top:2px solid color-mix(in srgb,var(--neon) 40%,transparent)}
+.list button{width:100%;display:flex;justify-content:space-between;gap:20px;text-align:left;padding:11px 0;border-bottom:2px solid color-mix(in srgb,var(--neon) 40%,transparent);line-height:1.3}
+.list button[aria-pressed=true]{color:var(--neon);font-weight:700}
 .list span+span{font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(hover:hover){.list button:hover{color:var(--yolk)}}
-#film{width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;border:5px solid #fff;background:#000}
+@media(hover:hover){.list button:hover{color:var(--neon)}}
+#film{width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;border:4px solid var(--tube);box-shadow:var(--glow);background:#000}
 .under{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;align-items:center;margin-top:10px}
 
 .series{padding-right:0;gap:clamp(20px,4vh,40px)}
 .series .say{padding-right:calc(var(--pad) + 24px)}
 .series .say p{max-width:44em}
-.strip{display:flex;gap:18px;overflow:auto hidden;padding:4px 60px 14px 4px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);scroll-snap-type:x proximity;scrollbar-color:rgba(255,255,255,.5) transparent}
-.strip li{flex:none;scroll-snap-align:start;scroll-margin-left:4px;width:calc(min(46vh,440px) * 9 / 16)}
+.strip{display:flex;gap:18px;overflow:auto hidden;margin:-16px 0 0 -20px;padding:20px 60px 18px 24px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent);scroll-snap-type:x proximity;scrollbar-color:var(--neon) transparent}
+.strip li{flex:none;scroll-snap-align:start;scroll-margin-left:24px;width:calc(min(46vh,440px) * 9 / 16)}
 .strip button{display:block;width:100%;border-radius:16px}
-.strip video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#000}
+.strip video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;border:3px solid var(--tube);box-shadow:0 0 0 1px var(--neon),0 0 14px var(--neon);background:#000}
 .strip b{display:block;margin-top:10px;line-height:1.25}
 
 .play{gap:clamp(18px,3vw,56px)}
-.arcade{position:relative;justify-self:center;width:100%;aspect-ratio:16/9;border:5px solid #fff;border-radius:18px;overflow:hidden;background:#4b2430}
+.arcade{position:relative;justify-self:center;width:100%;aspect-ratio:16/9;border:4px solid var(--tube);box-shadow:var(--glow);border-radius:18px;overflow:hidden;background:#4b2430}
 #arcade{width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .on #arcade{touch-action:none}
-.over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px;background:rgba(11,16,48,.55)}
+.over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:20px;background:rgba(11,6,22,.6)}
 .over p{font-family:var(--display);font-weight:800;font-size:clamp(20px,2.4vw,36px);line-height:1.2;letter-spacing:-.02em;white-space:pre-line}
 .over p:empty,.on .over{display:none}
-.over .btn{background:var(--yolk);color:var(--ink)}
 
 .end h2{max-width:10.5em;font-size:clamp(34px,min(4.9vw,9vh),92px)}
 .end .lead{max-width:min(34em,44vw)}
 .end .say{position:relative;gap:clamp(14px,2.6vh,28px)}
+.doom,.spark{filter:drop-shadow(0 0 14px var(--neon))}
 .doom{position:absolute;width:min(44vw,74vh);aspect-ratio:1;right:-4vw;top:-8vh}
 .mail{width:100%;max-width:none!important;font-family:var(--display);font-weight:800;font-size:min(4.6vw,58px);letter-spacing:-.03em;line-height:1.1}
 .mail a{text-decoration-thickness:.08em}
@@ -122,20 +123,25 @@ body[data-tone=dark] .rail{color:#fff}
   .strip li{width:min(56vw,240px)}
 }
 
-#ask{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(20px,4vw,36px);border:var(--line);border-radius:24px;background:#fff;color:var(--ink);overflow:auto}
-#ask::backdrop{background:rgba(11,16,48,.6)}
+#ask{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(20px,4vw,36px);border:4px solid var(--tube);box-shadow:var(--glow);border-radius:24px;background:var(--ink);color:#f3edff;overflow:auto}
+#ask::backdrop{background:rgba(11,6,22,.75)}
 #ask h3{font-family:var(--display);font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em}
 #ask form{display:grid;gap:14px}
 #ask label{display:grid;gap:5px;font-weight:700}
-#ask input,#ask select,#ask textarea{font:400 17px/1.4 'PT Sans',Arial,sans-serif;color:inherit;width:100%;padding:11px 13px;border:2px solid var(--ink);border-radius:10px;background:#fff;resize:vertical}
+#ask input,#ask select,#ask textarea{font:400 17px/1.4 'PT Sans',Arial,sans-serif;color:inherit;width:100%;padding:11px 13px;border:2px solid color-mix(in srgb,var(--neon) 65%,var(--ink));border-radius:10px;background:#1a1029;resize:vertical}
 #ask .trap{position:absolute;left:-9999px}
 #ask .fine{font-size:.85em;line-height:1.4}
 #ask-note:empty{display:none}#ask-note{font-weight:700}
 
 /* ---- assembly. .fx is on <html> unless the visitor asked for less motion; .in is on the slide in view ----
-   The heading and the slide's main object move together, the text follows, the live site shows once its frame is built. */
+   The heading and the slide's main object move together, the text follows, the live site shows once its frame is built.
+   The letters arrive unlit; when they are in place the sign flashes twice (never more, for people with epilepsy) and stays on. */
 .fx .slide:not(.in) .ch,.fx .slide:not(.in) .kit i{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}
-.fx .slide.in .ch{transition:transform .62s cubic-bezier(.25,1.25,.45,1) var(--d),opacity .12s var(--d)}
+.fx .slide:not(.in) .ch{color:#2b2140;-webkit-text-stroke-color:#55467a;text-shadow:none}
+.fx .slide.in .ch{transition:transform .62s cubic-bezier(.25,1.25,.45,1) var(--d),opacity .12s var(--d);animation:ignite .4s step-end .8s both}
+@keyframes ignite{0%,35%{color:#2b2140;-webkit-text-stroke-color:#55467a;text-shadow:none}15%,60%,to{color:var(--lit);-webkit-text-stroke-color:var(--neon);text-shadow:var(--halo)}}
+.fx .slide::before,.fx .slide::after{opacity:.25}
+.fx .slide.in::before,.fx .slide.in::after{opacity:1;transition:opacity .35s 1.04s}
 .fx .slide.in .kit i{transition:transform .6s cubic-bezier(.25,1.2,.45,1) calc(var(--d) + 60ms),opacity .12s calc(var(--d) + 60ms)}
 .fx .glass{opacity:0}
 .fx .slide.in .ready .glass{opacity:1;transition:opacity .3s .85s}
@@ -145,7 +151,7 @@ body[data-tone=dark] .rail{color:#fff}
 .fx .slide.in :is(.say>p:not(.mail),.intro>p,.list,.under){transition:transform .45s cubic-bezier(.2,.9,.3,1) .28s,opacity .3s .28s}
 /* cartoon iris */
 .fx .slide:not(.in) #film{clip-path:circle(0 at 50% 50%)}
-.fx .slide.in #film{clip-path:circle(72% at 50% 50%);transition:clip-path .8s cubic-bezier(.6,0,.3,1) .1s}
+.fx .slide.in #film{clip-path:circle(100% at 50% 50%);transition:clip-path .8s cubic-bezier(.6,0,.3,1) .1s}
 /* cards dealt from one pile */
 .fx .slide:not(.in) .strip li{opacity:0;transform:translateX(calc(var(--i) * -100% - var(--i) * 18px)) rotate(calc(var(--i) * 4deg - 12deg))}
 .fx .slide.in .strip li{transition:transform .6s cubic-bezier(.2,1,.3,1) var(--d),opacity .15s}
@@ -161,4 +167,13 @@ body[data-tone=dark] .rail{color:#fff}
 .fx .slide.in .doom{transition:transform .7s cubic-bezier(.55,0,.9,.6)}
 .fx .end.in .say{animation:jolt .4s .7s}
 @keyframes jolt{20%{transform:translate(-9px,12px) rotate(-.6deg)}45%{transform:translate(7px,-7px) rotate(.4deg)}70%{transform:translate(-4px,3px)}}
-@media(prefers-reduced-motion:reduce){.kit{display:none}html{scroll-behavior:auto}.btn{transition:none}}
+
+/* ---- loading: a neon cup is drawn and filled, then the first slide starts. Leaves by itself after 7 s if a script fails ---- */
+#boot{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--ink);animation:leave .3s 7s forwards}
+#boot.gone{opacity:0;pointer-events:none;transition:opacity .3s}
+#boot svg{width:min(46vw,38vh);overflow:visible;filter:drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 26px var(--neon))}
+#boot path{fill:none;stroke:color-mix(in srgb,var(--neon) 40%,#fff);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:draw .6s cubic-bezier(.5,0,.2,1) both}
+#boot .tea{fill:#ff8a1f;animation:pour .85s cubic-bezier(.3,0,.3,1) .4s both}
+#boot .steam{stroke-width:5;animation:draw .5s 1s both,steam 1.6s 1.5s ease-in-out infinite alternate}
+@keyframes draw{from{stroke-dashoffset:1}}@keyframes pour{from{transform:translateY(116px)}}@keyframes steam{to{opacity:.35;transform:translateY(-8px)}}@keyframes leave{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#boot *{animation:none!important}.kit{display:none}html{scroll-behavior:auto}.btn{transition:none}}

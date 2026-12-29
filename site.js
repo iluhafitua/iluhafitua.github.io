@@ -8,12 +8,14 @@ const S = {
     youtube: 'Смотреть на YouTube', tiktok: 'Смотреть в TikTok', watch: 'Смотреть', soon: 'Скоро премьера', on: 'Премьера ',
     ask: 'Оставить заявку', fname: 'Как вас зовут', fcontact: 'Куда ответить: почта, Telegram или телефон', fkind: 'Что нужно', ksite: 'Сайт', kfilm: 'Мультик', kgame: 'Игра', kother: 'Другое', fmessage: 'Расскажите о задаче', send: 'Отправить заявку', close: 'Закрыть',
     fine: 'Имя, контакт и сообщение сохраняются в Google Таблице автора сайта и нужны только для ответа вам. Попросите, и они будут удалены.', sending: 'Отправляю…', sent: 'Заявка отправлена. Ответ придёт на указанный контакт.', failed: m => `Не отправилось. Напишите на ${m}, текст останется здесь.`,
+    finemail: 'Откроется ваша почта с готовым письмом, останется его отправить. Сам сайт ничего не сохраняет.', sendmail: 'Подготовить письмо', mailed: m => `Письмо ждёт в вашей почтовой программе. Если она не открылась, напишите на ${m}: текст останется здесь.`,
     secs: n => `${n} ${{ one: 'секунду', few: 'секунды' }[new Intl.PluralRules('ru').select(n)] ?? 'секунд'}`, end: n => `Пип прожил ${n}`, best: n => `Рекорд: ${n}` },
   en: { rail: 'Slides', start: 'Start', eps: 'Episodes', gmlabel: 'Game: Pip dodges falling rocks', open: 'Open the site', openapp: 'Open the app', copy: 'Copy the address', copied: 'Address copied',
     play: 'Play', pause: 'Pause', go: 'Play', again: 'Play again', cont: 'Continue', chance: 'Chance to survive', eras: ['Pompeii, 79 AD', 'Titanic, 1912', 'The last day of the dinosaurs'],
     youtube: 'Watch on YouTube', tiktok: 'Watch on TikTok', watch: 'Watch', soon: 'Coming soon', on: 'Premieres on ',
     ask: 'Send a request', fname: 'Your name', fcontact: 'Where to reply: email, Telegram or phone', fkind: 'What you need', ksite: 'Website', kfilm: 'Cartoon', kgame: 'Game', kother: 'Something else', fmessage: 'Tell me about the job', send: 'Send the request', close: 'Close',
     fine: 'Your name, contact and message are kept in the site author’s Google Sheet and used only to reply to you. Ask, and they will be deleted.', sending: 'Sending…', sent: 'Request sent. The reply will come to the contact you gave.', failed: m => `It did not go through. Write to ${m}, your text stays here.`,
+    finemail: 'Your own mail app will open with the message ready to send. The site itself keeps nothing.', sendmail: 'Prepare the email', mailed: m => `The message is waiting in your mail app. If it did not open, write to ${m}: your text stays here.`,
     secs: n => n + (n === 1 ? ' second' : ' seconds'), end: n => `Pip lasted ${n}`, best: n => `Best: ${n}` },
 };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
@@ -34,23 +36,23 @@ function split(e, s) { // for a screen reader the heading stays one phrase
 const fitText = () => $$('h1,h2').forEach(e => { e.style.fontSize = ''; const need = Math.max(...[...e.querySelectorAll('.w')].map(w => w.offsetWidth)), k = e.clientWidth / need; if (k < 1) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * k * .99}px`; });
 
 // ---- a slide per site ----
-const KIT = { // blocks of a page, in % of the screen: x, y, width, height, colour
-  desk: [[3, 4, 94, 9, INK], [6, 21, 40, 10, '#fff'], [6, 35, 30, 6, '#fff'], [6, 46, 18, 10, RED], [54, 20, 40, 38, '#93d9ff'], [6, 66, 27, 27, YEL], [36.5, 66, 27, 27, '#fff'], [67, 66, 27, 27, YEL]],
-  phone: [[5, 3, 90, 7, INK], [5, 13, 90, 30, '#93d9ff'], [5, 46, 70, 5, '#fff'], [5, 53, 52, 4, '#fff'], [5, 60, 42, 22, YEL], [53, 60, 42, 22, '#fff'], [5, 86, 90, 9, RED]],
+const KIT = { // blocks of a page, in % of the screen: x, y, width, height
+  desk: [[3, 4, 94, 9], [6, 21, 40, 10], [6, 35, 30, 6], [6, 46, 18, 10], [54, 20, 40, 38], [6, 66, 27, 27], [36.5, 66, 27, 27], [67, 66, 27, 27]],
+  phone: [[5, 3, 90, 7], [5, 13, 90, 30], [5, 46, 70, 5], [5, 53, 52, 4], [5, 60, 42, 22], [53, 60, 42, 22], [5, 86, 90, 9]],
 };
 function screen(kind, src, name, n, shot) {
   const s = make('div', 'screen ' + kind), glass = make('div', 'glass'), kit = make('div', 'kit'), w = kind === 'phone' ? 390 : 1280, v = make(shot ? 'img' : 'iframe');
   v.onload = () => s.classList.add('ready'); v.loading = 'lazy';
   if (shot) v.alt = name; else { v.inert = true; v.tabIndex = -1; v.width = w; v.height = 800; v.title = name; s.dataset.w = w; }
   v.src = src; kit.ariaHidden = 'true';
-  KIT[kind].forEach(([x, y, a, b, col], i) => { const k = fly(make('i'), i, n + 11); k.style.cssText += `;left:${x}%;top:${y}%;width:${a}%;height:${b}%;background:${col}`; kit.append(k); });
+  KIT[kind].forEach(([x, y, a, b], i) => { const k = fly(make('i'), i, n + 11); k.style.cssText += `;left:${x}%;top:${y}%;width:${a}%;height:${b}%`; kit.append(k); });
   glass.append(v); s.append(kit, glass); return s;
 }
-const STOPS = [[255, 212, 59], [255, 172, 63], [255, 132, 80]], tint = k => { const i = k < .5 ? 0 : 1; return `rgb(${STOPS[i].map((v, j) => Math.round(lerp(v, STOPS[i + 1][j], k * 2 - i)))})`; }; // noon to sunset
+const NEON = ['#00f0e0', '#ff8a1f', '#b8ff2c'];
 const onLang = []; // everything to rewrite when the language changes
 C.sites.forEach((o, i) => {
   const s = make('section', `slide work${i % 2 ? ' flip' : ''}`), h = make('h2'), lead = make('p', 'lead'), about = make('p'), open = link('btn', o.url), acts = make('p', 'acts', open), show = make('div', 'show', screen(o.frame, o.shot || o.url, o.name.ru, i * 9, o.shot));
-  s.id = `site-${i + 1}`; s.dataset.tone = 'light'; s.style.background = tint(C.sites.length > 1 ? i / (C.sites.length - 1) : 0);
+  s.id = `site-${i + 1}`; s.style.setProperty('--neon', NEON[i % NEON.length]);
   if (o.app) { const a = link('link', o.app); acts.append(a); onLang.push(() => { a.textContent = tr.openapp; }); show.classList.add('pair'); show.append(screen('phone', o.app, o.name.ru, i * 9 + 5)); }
   onLang.push(() => { split(h, L(o.name)); rich(lead, L(o.lead)); rich(about, L(o.about)); open.textContent = tr.open; });
   s.append(make('div', 'say', h, lead, about, acts), show); $('#what-if').before(s);
@@ -105,14 +107,15 @@ $('.lang').onclick = e => { setLang(e.currentTarget.dataset.lang); store.set('la
 
 // ---- slides ----
 // A slide puts itself together when it comes into view and falls apart, unseen, once it has left.
-if (!calm) { document.documentElement.classList.add('fx'); const io = new IntersectionObserver(es => es.forEach(({ target: t, intersectionRatio: r }) => { if (r >= .3) t.classList.add('in'); else if (r < .01) t.classList.remove('in'); }), { threshold: [.01, .3] }); slides.forEach(s => io.observe(s));
+const assemble = () => { const io = new IntersectionObserver(es => es.forEach(({ target: t, intersectionRatio: r }) => { if (r >= .3) t.classList.add('in'); else if (r < .01) t.classList.remove('in'); }), { threshold: [.01, .3] }); slides.forEach(s => io.observe(s)); };
+if (!calm) { document.documentElement.classList.add('fx');
   // Tab into a slide that is still in pieces: put it together at once, or the focus lands on something nobody sees
   document.addEventListener('focusin', e => { const s = e.target.closest('.slide:not(.in)'); if (s) { s.classList.add('in'); s.getAnimations({ subtree: true }).forEach(a => a.finish()); e.target.scrollIntoView({ block: 'center' }); } }); }
 const now = () => slides.reduce((best, s, i) => Math.abs(s.getBoundingClientRect().top) < Math.abs(slides[best].getBoundingClientRect().top) ? i : best, 0);
 let here = -1;
 const track = () => {
   const i = now(), d = document.documentElement; $('.rail').style.setProperty('--p', Math.min(1, scrollY / Math.max(1, d.scrollHeight - innerHeight)));
-  if (i !== here) { here = i; document.body.dataset.tone = slides[i].dataset.tone; $$('.rail a').forEach((a, j) => j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); if (slides[i].id !== 'game') pauseGame(); }
+  if (i !== here) { here = i; document.body.style.setProperty('--neon', getComputedStyle(slides[i]).getPropertyValue('--neon')); $$('.rail a').forEach((a, j) => j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); if (slides[i].id !== 'game') pauseGame(); }
 };
 addEventListener('scroll', track, { passive: true }); addEventListener('resize', () => { fitText(); track(); });
 let goal = null, goalEnd; // quick presses add up while the page is still gliding
@@ -165,21 +168,26 @@ $('#copy').onclick = async e => {
   catch { getSelection().selectAllChildren(a); } // no clipboard access: the address is selected, ready for Ctrl+C
 };
 
-// ---- requests and visits go to the owner's Google Sheet (admin/inbox.gs.txt); without its address in content.js both are off ----
-if (C.inbox) {
-  const box = $('#ask'), form = $('#ask-form'), note = $('#ask-note');
-  $('#ask-open').hidden = false; $('#copy').className = 'link';
-  $('#ask-open').onclick = () => { note.textContent = ''; box.showModal(); }; $('#ask-close').onclick = () => box.close();
-  form.onsubmit = async e => {
-    e.preventDefault(); const b = form.querySelector('.btn'), d = Object.fromEntries(new FormData(form)); b.disabled = true; note.textContent = tr.sending;
-    try { const r = await (await fetch(C.inbox, { method: 'POST', body: JSON.stringify({ do: 'lead', ...d }) })).json(); if (!r.ok) throw 0; form.reset(); note.textContent = tr.sent; }
-    catch { note.textContent = tr.failed(C.email); }
-    b.disabled = false;
-  };
+// ---- requests. They go to the owner's Google Sheet (admin/inbox.gs.txt); until its address is in content.js the form prepares an email instead ----
+const ask = $('#ask'), form = $('#ask-form'), note = $('#ask-note'), openAsk = e => { e.preventDefault(); note.textContent = ''; ask.showModal(); };
+$('#ask-open').onclick = $('#cta').onclick = openAsk; $('#ask-close').onclick = () => ask.close();
+if (!C.inbox) { $('#ask-fine').dataset.u = 'finemail'; $('#ask-send').dataset.u = 'sendmail'; }
+form.onsubmit = async e => {
+  e.preventDefault(); const b = $('#ask-send'), d = Object.fromEntries(new FormData(form));
+  if (!C.inbox) { location.href = `mailto:${C.email}?subject=${encodeURIComponent(`${d.kind}: ${d.name}`)}&body=${encodeURIComponent([d.message, '', d.name, d.contact].join('\r\n'))}`; note.textContent = tr.mailed(C.email); return; }
+  b.disabled = true; note.textContent = tr.sending;
+  try { const r = await (await fetch(C.inbox, { method: 'POST', body: JSON.stringify({ do: 'lead', ...d }) })).json(); if (!r.ok) throw 0; form.reset(); note.textContent = tr.sent; }
+  catch { note.textContent = tr.failed(C.email); }
+  b.disabled = false;
+};
+if (C.inbox && location.protocol === 'https:' && performance.getEntriesByType('navigation')[0]?.type !== 'reload') {
   // One line per opened page: where from, language, phone or computer. No cookies, no visitor id.
-  const p = new URLSearchParams(location.search); let from = p.get('utm_source') || ''; try { from ||= new URL(document.referrer).hostname; } catch { }
-  if (location.protocol === 'https:' && performance.getEntriesByType('navigation')[0]?.type !== 'reload') navigator.sendBeacon(C.inbox, JSON.stringify({ do: 'visit', from, lang: navigator.language, phone: innerWidth < 900 }));
+  let from = new URLSearchParams(location.search).get('utm_source') || ''; try { from ||= new URL(document.referrer).hostname; } catch { }
+  navigator.sendBeacon(C.inbox, JSON.stringify({ do: 'visit', from, lang: navigator.language, phone: innerWidth < 900 }));
 }
 
 const q = new URLSearchParams(location.search).get('lang');
-setLang(S[q] ? q : store.get('lang') || (/^(ru|kk|uk|be)/.test(navigator.language) ? 'ru' : 'en')); track(); document.fonts.ready.then(fitText);
+setLang(S[q] ? q : store.get('lang') || (/^(ru|kk|uk|be)/.test(navigator.language) ? 'ru' : 'en')); track();
+// The first slide starts once the cup is full and the fonts are here, and in any case after 4 seconds
+const boot = $('#boot'), late = new Promise(r => setTimeout(r, 4000));
+Promise.race([Promise.all([document.fonts.ready, $('.tea').getAnimations()[0]?.finished]), late]).then(() => { fitText(); boot.classList.add('gone'); setTimeout(() => boot.remove(), 400); if (!calm) assemble(); });

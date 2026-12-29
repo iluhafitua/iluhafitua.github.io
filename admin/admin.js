@@ -6,6 +6,8 @@ const files = new Map(), shown = new Map(); // new files as base64, and their pi
 
 $('#newkey').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'Admin iluhafitua.github.io', description: 'Страница администратора моего сайта', target_name: 'iluhafitua', expires_in: 366, contents: 'write', actions_variables: 'write' });
 
+$('#copykey').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText($('#newkey').href); b.textContent = 'Скопировано: вставьте в адресную строку браузера, где вы вошли в GitHub'; } catch { prompt('Скопируйте адрес', $('#newkey').href); } };
+
 async function gh(path, method = 'GET', body) {
   let r;
   try { r = await fetch('https://api.github.com/repos/' + REPO + path, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body: body && JSON.stringify(body) }); }
@@ -108,7 +110,7 @@ const ask = async (url, key) => { let r; try { r = await (await fetch(url, { met
 async function setup() {
   const code = await (await fetch('inbox.gs.txt')).text(), url = h('input', { type: 'url', required: true, placeholder: 'https://script.google.com/macros/s/…/exec' }), key = h('input', { type: 'password', required: true, autocomplete: 'off' }), note = h('p', { className: 'note', role: 'alert' }), copy = h('button', { type: 'button' }, 'Скопировать код'), area = h('textarea', { className: 'code', readOnly: true, value: code });
   copy.onclick = async () => { try { await navigator.clipboard.writeText(code); copy.textContent = 'Скопировано'; } catch { area.select(); } };
-  const form = h('form', { className: 'group' }, h('h2', {}, 'Подключить заявки и посещаемость'), h('p', {}, 'Они будут храниться в вашей Google Таблице. О каждой заявке придёт письмо. Пока таблица не подключена, формы заявки на сайте нет.'),
+  const form = h('form', { className: 'group' }, h('h2', {}, 'Подключить заявки и посещаемость'), h('p', {}, 'Они будут храниться в вашей Google Таблице. О каждой заявке придёт письмо. Пока таблица не подключена, форма на сайте готовит письмо на вашу почту.'),
     h('ol', {}, h('li', {}, h('a', { href: 'https://sheets.new', target: '_blank', rel: 'noopener' }, 'Создайте новую таблицу'), ', потом откройте в ней «Расширения» → Apps Script.'), h('li', {}, 'Удалите там всё, вставьте код отсюда и сохраните.'), h('li', {}, 'Вверху выберите функцию setup и нажмите «Выполнить». Google попросит разрешения: они нужны вашему же коду. В журнале появится ключ заявок.'),
       h('li', {}, 'Нажмите «Начать развертывание» → «Новое развертывание» → «Веб-приложение». Запуск от вашего имени, доступ у всех. Скопируйте адрес, он заканчивается на /exec.'), h('li', {}, 'Вставьте адрес и ключ сюда.')),
     area, h('p', {}, copy), h('label', {}, 'Адрес веб-приложения', url), h('label', {}, 'Ключ заявок', key), h('p', {}, h('button', { className: 'main' }, 'Подключить')), note);
@@ -118,7 +120,7 @@ async function setup() {
       if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) throw Error('Адрес должен начинаться с https://script.google.com/macros/s/ и заканчиваться на /exec');
       await ask(u, k);
       try { await gh('/actions/variables', 'POST', { name: 'INBOX_KEY', value: k }); } catch (x) { if (x.status !== 409) throw x; await gh('/actions/variables/INBOX_KEY', 'PATCH', { name: 'INBOX_KEY', value: k }); }
-      inbox = k; data.inbox = u; touch(); saveNote.textContent = 'Таблица подключена. Нажмите «Опубликовать», и на сайте появится форма заявки.'; draw();
+      inbox = k; data.inbox = u; touch(); saveNote.textContent = 'Таблица подключена. Нажмите «Опубликовать», и заявки с сайта пойдут в неё.'; draw();
     } catch (x) { note.textContent = x.message; }
   };
   return [form];

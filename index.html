@@ -9,23 +9,29 @@
 <meta property="og:description" content="Сайты для бизнеса, мультфильмы студии Tea Before Doom и игра, в которую можно сыграть прямо на странице.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://iluhafitua.github.io/">
-<meta property="og:image" content="https://iluhafitua.github.io/media/og.jpg">
+<meta property="og:image" content="https://iluhafitua.github.io/media/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#93d9ff">
+<meta name="theme-color" content="#0b0616">
 <link rel="icon" href="media/icon.jpg">
 <link rel="apple-touch-icon" href="media/icon.jpg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="boot" role="status"><span class="sr">Загрузка. Loading.</span>
+  <svg viewBox="0 0 240 240" aria-hidden="true"><clipPath id="cup"><path d="M40 104H170V138C170 184 146 212 105 212S40 184 40 138Z"/></clipPath>
+    <g clip-path="url(#cup)"><rect class="tea" x="36" y="118" width="138" height="98"/></g>
+    <path pathLength="1" d="M40 104H170V138C170 184 146 212 105 212S40 184 40 138Z"/><path pathLength="1" d="M170 120C212 112 214 172 160 176"/>
+    <path class="steam" pathLength="1" d="M74 82C60 66 88 52 74 32"/><path class="steam" pathLength="1" d="M105 82C91 66 119 52 105 32"/><path class="steam" pathLength="1" d="M136 82C122 66 150 52 136 32"/></svg>
+</div>
 
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="meteor" viewBox="0 0 300 300">
-    <path d="M96 128C120 70 190 60 292 8C244 96 236 170 176 206Z" fill="#ff8a2a" stroke="#17120f" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M96 128C120 70 190 60 292 8C244 96 236 170 176 206Z" fill="#ff8a2a" style="stroke:var(--neon)" stroke-width="9" stroke-linejoin="round"/>
     <path d="M112 138C140 100 180 92 232 62C206 112 200 156 166 188Z" fill="#ffd43b"/>
-    <path d="M40 142L84 118L132 126L170 162L176 214L148 258L98 272L48 252L22 204Z" fill="#8b7f6e" stroke="#17120f" stroke-width="9" stroke-linejoin="round"/>
-    <ellipse cx="76" cy="176" rx="19" ry="16" fill="#6e6355"/><ellipse cx="128" cy="214" rx="24" ry="20" fill="#6e6355"/><ellipse cx="132" cy="160" rx="10" ry="8" fill="#6e6355"/>
+    <path d="M40 142L84 118L132 126L170 162L176 214L148 258L98 272L48 252L22 204Z" fill="#54457a" style="stroke:var(--neon)" stroke-width="9" stroke-linejoin="round"/>
+    <ellipse cx="76" cy="176" rx="19" ry="16" fill="#3a2d5a"/><ellipse cx="128" cy="214" rx="24" ry="20" fill="#3a2d5a"/><ellipse cx="132" cy="160" rx="10" ry="8" fill="#3a2d5a"/>
   </symbol>
 </svg>
 
@@ -35,7 +41,7 @@
 <nav class="rail"></nav>
 
 <main>
-<section class="slide hero" id="start" data-tone="light">
+<section class="slide hero" id="start">
   <svg class="spark" aria-hidden="true"><use href="#meteor"/></svg>
   <h1>
     <span class="row"><span data-split="first"></span><canvas id="pip-hero" aria-hidden="true"></canvas></span>
@@ -44,13 +50,13 @@
   <div class="intro">
     <p class="lead" data-t="lead"></p>
     <p data-t="studio"></p>
-    <p class="acts"><a class="btn" href="#contact" data-t="cta"></a><span class="hint" data-t="hint"></span></p>
+    <p class="acts"><a class="btn" id="cta" href="#contact" aria-haspopup="dialog" data-t="cta"></a><span class="hint" data-t="hint"></span></p>
   </div>
 </section>
 
 <!-- site.js puts one slide per site here -->
 
-<section class="slide films" id="what-if" data-tone="dark" data-name="wi">
+<section class="slide films" id="what-if" data-name="wi">
   <div class="say">
     <h2 data-split="wi"></h2>
     <p class="lead" data-t="wi1"></p>
@@ -63,7 +69,7 @@
   </div>
 </section>
 
-<section class="slide series" id="survive" data-tone="dark" data-name="sv">
+<section class="slide series" id="survive" data-name="sv">
   <div class="say">
     <h2 data-split="sv"></h2>
     <p class="lead" data-t="sv1"></p>
@@ -71,7 +77,7 @@
   <ul class="strip" id="episodes" tabindex="0"></ul>
 </section>
 
-<section class="slide play" id="game" data-tone="dark" data-name="gm">
+<section class="slide play" id="game" data-name="gm">
   <div class="say">
     <h2 data-split="gm"></h2>
     <p class="lead" data-t="gm1"></p>
@@ -83,13 +89,13 @@
   </div>
 </section>
 
-<section class="slide end" id="contact" data-tone="light" data-name="ct">
+<section class="slide end" id="contact" data-name="ct">
   <svg class="doom" aria-hidden="true"><use href="#meteor"/></svg>
   <div class="say">
     <h2 data-split="ct"></h2>
     <p class="lead" data-t="ct1"></p>
     <p class="mail"><canvas id="pip-end" aria-hidden="true"></canvas><a id="mail"></a></p>
-    <p class="acts"><button class="btn" type="button" id="ask-open" data-u="ask" hidden></button><button class="btn" type="button" id="copy" data-u="copy"></button><a class="link" id="youtube" target="_blank" rel="noopener">YouTube</a><a class="link" id="tiktok" target="_blank" rel="noopener">TikTok</a></p>
+    <p class="acts"><button class="btn" type="button" id="ask-open" data-u="ask"></button><button class="link" type="button" id="copy" data-u="copy"></button><a class="link" id="youtube" target="_blank" rel="noopener">YouTube</a><a class="link" id="tiktok" target="_blank" rel="noopener">TikTok</a></p>
   </div>
 </section>
 </main>
@@ -102,9 +108,9 @@
     <label><span data-u="fkind"></span><select name="kind"><option data-u="ksite"></option><option data-u="kfilm"></option><option data-u="kgame"></option><option data-u="kother"></option></select></label>
     <label><span data-u="fmessage"></span><textarea name="message" required maxlength="3000" rows="4"></textarea></label>
     <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-    <p class="fine" data-u="fine"></p>
+    <p class="fine" id="ask-fine" data-u="fine"></p>
     <p id="ask-note" role="status"></p>
-    <p class="acts"><button class="btn" data-u="send"></button><button class="link" type="button" id="ask-close" data-u="close"></button></p>
+    <p class="acts"><button class="btn" id="ask-send" data-u="send"></button><button class="link" type="button" id="ask-close" data-u="close"></button></p>
   </form>
 </dialog>
 
