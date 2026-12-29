@@ -7,6 +7,7 @@ const mail = (subject, text, more) => MailApp.sendEmail(Session.getEffectiveUser
 function doPost(e) {
   let r;
   try { r = handle(JSON.parse(e.postData.contents)); } catch (x) { console.error(x); r = { ok: false, error: 'bad request' }; }
+  try { clean(); } catch (x) { console.error(x); }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -36,10 +37,7 @@ function handle(d) {
   if (d.do === 'read') {
     let key = p.getProperty('KEY');
     if (!key && /^[0-9a-f]{64}$/.test(d.key)) { // первая подключившаяся админка становится хозяйкой: до этого адрес знаете только вы
-      try {
-        if (!ScriptApp.getProjectTriggers().length) ScriptApp.newTrigger('clean').timeBased().everyHours(1).create();
-        mail('Заявки с сайта подключены', 'Теперь каждая заявка будет приходить сюда.');
-      } catch (x) { console.error(x); return { ok: false, error: 'access' }; }
+      try { mail('Заявки с сайта подключены', 'Теперь каждая заявка будет приходить сюда.'); } catch (x) { console.error(x); return { ok: false, error: 'access' }; }
       p.setProperty('KEY', key = d.key);
     }
     if (!key || d.key !== key) return { ok: false, error: 'key' };
@@ -50,7 +48,7 @@ function handle(d) {
   return { ok: false, error: 'unknown' };
 }
 
-// Каждый час сама удаляет заявки старше 7 дней и счётчики старше 30 дней
+// При каждом обращении удаляет заявки старше 7 дней и счётчики старше 30 дней. Без расписания: для него Google просит лишнее разрешение
 function clean() {
   const p = store(), age = s => Date.now() - Date.parse(s);
   for (const k of p.getKeys()) if (k.startsWith('lead:') && age(k.slice(5, 29)) >= WEEK || k.startsWith('day:') && age(k.slice(4)) >= 31 * 864e5) p.deleteProperty(k);

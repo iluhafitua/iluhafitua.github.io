@@ -3,7 +3,7 @@ const CONTENT = {
  "email": "iluhafitua@gmail.com",
  "youtube": "https://www.youtube.com/@teabeforedoom",
  "tiktok": "https://www.tiktok.com/@iluhafitua",
- "inbox": "",
+ "inbox": "https://script.google.com/macros/s/AKfycbzTZhP7Q6qjjkO-XcUrgTU4_a8G9-75682f-Jw4K3_i9trcH02jXJ9C6KZ8Z2nwQCEN/exec",
  "owner": {
   "ru": "Коновалов Илья Михайлович",
   "en": "Ilia Konovalov"

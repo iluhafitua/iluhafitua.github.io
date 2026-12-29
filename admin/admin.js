@@ -136,7 +136,7 @@ const worksTab = now => Object.entries(KINDS).map(([k, t]) => h('section', { cla
   data[k].length ? h('div', { className: 'list' }, data[k].map(o => card(data[k], o, k, o === now))) : h('p', { className: 'hint' }, 'Пока пусто: этот слайд на сайте не показывается.')));
 
 // ---- requests and visits ----
-const REFUSED = { key: 'Этот приёмник уже подключён с другим ключом. Создайте новый по инструкции ниже.', access: 'Google не дал приёмнику все разрешения. Откройте его в Apps Script, разверните заново и отметьте все разрешения.' };
+const REFUSED = { key: 'Этот приёмник уже подключён с другим ключом. Создайте новый по инструкции ниже.', access: 'Google не разрешил приёмнику отправлять письма. Откройте его в Apps Script, вверху выберите функцию mail, нажмите «Выполнить» и отметьте все разрешения.' };
 const ask = async (url, key) => { let r; try { r = await (await fetch(url, { method: 'POST', body: JSON.stringify({ do: 'read', key }) })).json(); } catch { throw Error('Приёмник заявок не ответил. Проверьте интернет, адрес и что доступ открыт для всех.'); } if (!r.ok) throw Error(REFUSED[r.error] ?? 'Приёмник заявок ответил ошибкой. Проверьте, что в нём код отсюда.'); return r; };
 async function setup() {
   const code = await (await fetch('inbox.gs.txt')).text(), url = h('input', { type: 'url', required: true, placeholder: 'https://script.google.com/macros/s/…/exec' }), note = h('p', { className: 'note', role: 'alert' }), copy = h('button', { type: 'button' }, 'Скопировать код'), area = h('textarea', { className: 'code', readOnly: true, value: code, ariaLabel: 'Код приёмника' });
