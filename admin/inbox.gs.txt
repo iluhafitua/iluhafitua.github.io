@@ -22,15 +22,15 @@ function handle(d) {
   }
   if (d.do === 'lead') {
     if (d.website) return { ok: true }; // ловушка для роботов: человек это поле не видит
-    const [name, contact, kind, message] = [d.name, d.contact, d.kind, d.message].map(v => String(v ?? '').trim());
-    if (!name || !contact || !message || name.length > 100 || contact.length > 200 || kind.length > 50 || message.length > 3000) return { ok: false, error: 'fields' };
+    const [name, email, phone, kind, message] = [d.name, d.email, d.phone, d.kind, d.message].map(v => String(v ?? '').trim());
+    if (!name || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) || name.length > 100 || email.length > 200 || phone.length > 40 || kind.length > 50 || message.length > 3000) return { ok: false, error: 'fields' };
     const cache = CacheService.getScriptCache(), n = Number(cache.get('leads')) || 0;
     if (n >= 30) return { ok: false, error: 'busy' }; // не больше 30 заявок в час, защита от спама
     cache.put('leads', String(n + 1), 3600);
-    const at = new Date().toISOString(), reply = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(contact) ? { replyTo: contact } : {};
+    const at = new Date().toISOString();
     const done = [
-      () => p.setProperty('lead:' + at + Utilities.getUuid(), JSON.stringify({ at, name, contact, kind, message })),
-      () => mail(`Заявка с сайта: ${kind}, ${name}`.replace(/\s+/g, ' '), `${message}\n\nИмя: ${name}\nКонтакт: ${contact}\nЧто нужно: ${kind}`, reply),
+      () => p.setProperty('lead:' + at + Utilities.getUuid(), JSON.stringify({ at, name, email, phone, kind, message })),
+      () => mail(`Заявка с сайта: ${kind}, ${name}`.replace(/\s+/g, ' '), `Имя: ${name}\nЕмейл: ${email}\nТелефон: ${phone || 'не указан'}\nЧто нужно: ${kind}\n\nКомментарии: ${message || 'нет'}`, { replyTo: email }),
     ].map(f => { try { f(); return true; } catch (x) { console.error(x); return false; } });
     return { ok: done.includes(true) }; // дошла хотя бы одним путём, значит не потеряна
   }

@@ -160,12 +160,12 @@ async function setup() {
   };
   return [form];
 }
-// What the visitor left as a contact becomes a link only if it is plainly a mail, a Telegram name or a phone number
-const contact = s => { const to = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? 'mailto:' + encodeURIComponent(s).replace('%40', '@') : /^@\w+$/.test(s) ? 'https://t.me/' + s.slice(1) : /^\+?[\d\s()/.-]{6,}$/.test(s) ? 'tel:' + s.replace(/[^+\d]/g, '') : ''; return to ? h('a', { href: to, target: to[0] === 'h' ? '_blank' : '', rel: 'noopener' }, s) : s; };
+// `contact`: requests sent before 30 December 2026, gone from the receiver a week later
+const contacts = l => l.contact ? h('p', {}, l.contact) : h('p', { className: 'acts' }, h('a', { href: 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') }, l.email), /\d/.test(l.phone) ? h('a', { href: 'tel:' + l.phone.replace(/[^+\d]/g, '') }, l.phone) : l.phone);
 async function leads() {
   if (!data.inbox || !inbox) return setup(); const r = await ask(data.inbox, inbox);
   return [h('section', { className: 'group' }, h('h2', {}, 'Заявки'),
-    r.leads.length ? r.leads.map(l => h('article', { className: 'lead' }, h('h3', {}, l.name), h('p', { className: 'hint' }, `${new Date(l.at).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}, ${l.kind.toLowerCase()}`), h('p', {}, contact(l.contact)), h('p', {}, l.message))) : h('p', {}, 'За неделю новых заявок не было.'),
+    r.leads.length ? r.leads.map(l => h('article', { className: 'lead' }, h('h3', {}, l.name), h('p', { className: 'hint' }, `${new Date(l.at).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}, ${l.kind.toLowerCase()}`), contacts(l), h('p', {}, l.message))) : h('p', {}, 'За неделю новых заявок не было.'),
     h('p', { className: 'hint' }, 'Через 7 дней заявка удаляется отсюда. Письмо с ней остаётся у вас в почте.')), visits(r)];
 }
 function visits(r) {

@@ -105,13 +105,22 @@
   <form id="ask-form">
     <h3 id="ask-title" data-u="ask"></h3>
     <label><span data-u="fname"></span><input name="name" required maxlength="100" autocomplete="name"></label>
-    <label><span data-u="fcontact"></span><input name="contact" required maxlength="200"></label>
+    <div class="duo"><label><span data-u="femail"></span><input name="email" type="email" required maxlength="200" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" autocomplete="email"></label>
+    <label><span data-u="fphone"></span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label></div>
     <label><span data-u="fkind"></span><select name="kind"><option data-u="ksite"></option><option data-u="kfilm"></option><option data-u="kgame"></option><option data-u="kother"></option></select></label>
-    <label><span data-u="fmessage"></span><textarea name="message" required maxlength="3000" rows="4"></textarea></label>
+    <label><span data-u="fmessage"></span><textarea name="message" maxlength="3000" rows="3"></textarea></label>
     <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     <p class="fine"><span id="ask-fine" data-u="fine"></span> <a class="legal" target="_blank"></a></p>
     <p id="ask-note" role="status"></p>
     <p class="acts"><button class="btn" id="ask-send" data-u="send"></button><button class="link" type="button" id="ask-close" data-u="close"></button></p>
+  </form>
+</dialog>
+<dialog id="thanks" aria-labelledby="thanks-title" aria-describedby="thanks-text">
+  <form method="dialog">
+    <h3 id="thanks-title" data-u="thanks"></h3>
+    <p id="thanks-text" data-u="sent"></p>
+    <p class="acts"><button class="btn" data-u="back" autofocus></button></p>
+    <button class="x"><span class="sr" data-u="close"></span><span aria-hidden="true">×</span></button>
   </form>
 </dialog>
 

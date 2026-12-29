@@ -124,15 +124,17 @@ video,canvas,iframe{display:block;border:0}
   .strip li{width:min(56vw,240px)}
 }
 
-#ask{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(20px,4vw,36px);border:4px solid var(--tube);box-shadow:var(--glow);border-radius:24px;background:var(--ink);color:#f3edff;overflow:auto}
-#ask::backdrop{background:rgba(11,6,22,.75)}
-#ask h3{font-family:var(--display);font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em}
-#ask form{display:grid;gap:14px}
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(20px,4vw,36px);border:4px solid var(--tube);box-shadow:var(--glow);border-radius:24px;background:var(--ink);color:#f3edff;overflow:auto}
+html:has(dialog[open]){overflow:hidden;scroll-snap-type:none;scrollbar-gutter:stable} /* or arrows and swipes turn the slides behind the window */
+dialog::backdrop{background:rgba(11,6,22,.75)}
+dialog h3{font-family:var(--display);font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em}
+dialog form,#ask .duo{display:grid;gap:14px}#ask .duo{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 #ask label{display:grid;gap:5px;font-weight:700}
 #ask input,#ask select,#ask textarea{font:400 17px/1.4 'PT Sans',Arial,sans-serif;color:inherit;width:100%;padding:11px 13px;border:2px solid color-mix(in srgb,var(--neon) 65%,var(--ink));border-radius:10px;background:#1a1029;resize:vertical}
 #ask .trap{position:absolute;left:-9999px}
 #ask .fine{font-size:.85em;line-height:1.4}
 #ask-note:empty{display:none}#ask-note{font-weight:700}
+#thanks h3{padding-right:36px}.x{position:absolute;top:8px;right:8px;width:44px;height:44px;font-size:30px;line-height:1}
 
 /* legal.html: one language at a time, German unless the link says otherwise */
 .paper{max-width:46em;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(20px,5vw,40px) 80px}

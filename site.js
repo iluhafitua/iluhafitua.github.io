@@ -6,15 +6,15 @@ const S = {
   ru: { rail: 'Слайды', start: 'Начало', eps: 'Серии', gmlabel: 'Игра: Пип уворачивается от падающих камней', open: 'Открыть сайт', openapp: 'Открыть приложение', copy: 'Скопировать адрес', copied: 'Адрес скопирован',
     legal: 'Impressum и защита данных', play: 'Включить', pause: 'Пауза', go: 'Играть', again: 'Ещё раз', cont: 'Продолжить', chance: 'Шанс выжить', eras: ['Помпеи, 79 год', '«Титаник», 1912', 'Последний день динозавров'],
     youtube: 'Смотреть на YouTube', tiktok: 'Смотреть в TikTok', watch: 'Смотреть', soon: 'Скоро премьера', on: 'Премьера ',
-    ask: 'Оставить заявку', fname: 'Как вас зовут', fcontact: 'Куда ответить: почта, Telegram или телефон', fkind: 'Что нужно', ksite: 'Сайт', kfilm: 'Мультик', kgame: 'Игра', kother: 'Другое', fmessage: 'Расскажите о задаче', send: 'Отправить заявку', close: 'Закрыть',
-    fine: 'Имя, контакт и сообщение придут автору сайта на почту через Google и нужны только для ответа вам. Попросите, и они будут удалены.', sending: 'Отправляю…', sent: 'Заявка отправлена. Ответ придёт на указанный контакт.', failed: m => `Не отправилось. Напишите на ${m}, текст останется здесь.`,
+    ask: 'Оставить заявку', fname: 'Имя', femail: 'Емейл', fphone: 'Телефон (необязательно)', fkind: 'Что нужно', ksite: 'Сайт', kfilm: 'Мультик', kgame: 'Игра', kother: 'Другое', fmessage: 'Комментарии (необязательно)', send: 'Отправить заявку', close: 'Закрыть',
+    fine: 'Эти данные придут автору сайта на почту через Google и нужны только для ответа вам. Попросите, и они будут удалены.', sending: 'Отправляю…', thanks: 'Спасибо за вашу заявку!', sent: 'Ответ придёт на ваш емейл.', back: 'Вернуться на сайт', failed: m => `Не отправилось. Напишите на ${m}, текст останется здесь.`,
     finemail: 'Откроется ваша почта с готовым письмом, останется его отправить. Сам сайт ничего не сохраняет.', sendmail: 'Подготовить письмо', mailed: m => `Письмо ждёт в вашей почтовой программе. Если она не открылась, напишите на ${m}: текст останется здесь.`,
     secs: n => `${n} ${{ one: 'секунду', few: 'секунды' }[new Intl.PluralRules('ru').select(n)] ?? 'секунд'}`, end: n => `Пип прожил ${n}`, best: n => `Рекорд: ${n}` },
   en: { rail: 'Slides', start: 'Start', eps: 'Episodes', gmlabel: 'Game: Pip dodges falling rocks', open: 'Open the site', openapp: 'Open the app', copy: 'Copy the address', copied: 'Address copied',
     legal: 'Legal notice and privacy', play: 'Play', pause: 'Pause', go: 'Play', again: 'Play again', cont: 'Continue', chance: 'Chance to survive', eras: ['Pompeii, 79 AD', 'Titanic, 1912', 'The last day of the dinosaurs'],
     youtube: 'Watch on YouTube', tiktok: 'Watch on TikTok', watch: 'Watch', soon: 'Coming soon', on: 'Premieres on ',
-    ask: 'Send a request', fname: 'Your name', fcontact: 'Where to reply: email, Telegram or phone', fkind: 'What you need', ksite: 'Website', kfilm: 'Cartoon', kgame: 'Game', kother: 'Something else', fmessage: 'Tell me about the job', send: 'Send the request', close: 'Close',
-    fine: 'Your name, contact and message reach the site author by email through Google and are used only to reply to you. Ask, and they will be deleted.', sending: 'Sending…', sent: 'Request sent. The reply will come to the contact you gave.', failed: m => `It did not go through. Write to ${m}, your text stays here.`,
+    ask: 'Send a request', fname: 'Name', femail: 'Email', fphone: 'Phone (optional)', fkind: 'What you need', ksite: 'Website', kfilm: 'Cartoon', kgame: 'Game', kother: 'Something else', fmessage: 'Comments (optional)', send: 'Send the request', close: 'Close',
+    fine: 'This data reaches the site author by email through Google and is used only to reply to you. Ask, and it will be deleted.', sending: 'Sending…', thanks: 'Thank you for your request!', sent: 'The reply will come to your email.', back: 'Back to the site', failed: m => `It did not go through. Write to ${m}, your text stays here.`,
     finemail: 'Your own mail app will open with the message ready to send. The site itself keeps nothing.', sendmail: 'Prepare the email', mailed: m => `The message is waiting in your mail app. If it did not open, write to ${m}: your text stays here.`,
     secs: n => n + (n === 1 ? ' second' : ' seconds'), end: n => `Pip lasted ${n}`, best: n => `Best: ${n}` },
 };
@@ -121,7 +121,7 @@ const track = () => {
 addEventListener('scroll', track, { passive: true }); addEventListener('resize', () => { fitText(); track(); });
 let goal = null, goalEnd; // quick presses add up while the page is still gliding
 addEventListener('keydown', e => {
-  if (e.defaultPrevented || $('#ask').open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !matchMedia('(min-width:900px) and (min-height:640px)').matches) return;
+  if (e.defaultPrevented || $('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !matchMedia('(min-width:900px) and (min-height:640px)').matches) return;
   const d = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
   if (!d || /^Arrow(Left|Right)$/.test(e.key) && e.target.closest?.('.strip')) return;
   e.preventDefault(); goal = Math.max(0, Math.min(slides.length - 1, (goal ?? now()) + d)); slides[goal].scrollIntoView(); clearTimeout(goalEnd); goalEnd = setTimeout(() => { goal = null; }, 700);
@@ -175,9 +175,9 @@ $('#ask-open').onclick = $('#cta').onclick = openAsk; $('#ask-close').onclick = 
 if (!C.inbox) { $('#ask-fine').dataset.u = 'finemail'; $('#ask-send').dataset.u = 'sendmail'; }
 form.onsubmit = async e => {
   e.preventDefault(); const b = $('#ask-send'), d = Object.fromEntries(new FormData(form));
-  if (!C.inbox) { location.href = `mailto:${C.email}?subject=${encodeURIComponent(`${d.kind}: ${d.name}`)}&body=${encodeURIComponent([d.message, '', d.name, d.contact].join('\r\n'))}`; note.textContent = tr.mailed(C.email); return; }
+  if (!C.inbox) { location.href = `mailto:${C.email}?subject=${encodeURIComponent(`${d.kind}: ${d.name}`)}&body=${encodeURIComponent([d.message, '', d.name, d.email, d.phone].join('\r\n'))}`; note.textContent = tr.mailed(C.email); return; }
   b.disabled = true; note.textContent = tr.sending;
-  try { const r = await (await fetch(C.inbox, { method: 'POST', body: JSON.stringify({ do: 'lead', ...d }) })).json(); if (!r.ok) throw 0; form.reset(); note.textContent = tr.sent; }
+  try { const r = await (await fetch(C.inbox, { method: 'POST', body: JSON.stringify({ do: 'lead', ...d }) })).json(); if (!r.ok) throw 0; form.reset(); ask.close(); $('#thanks').showModal(); }
   catch { note.textContent = tr.failed(C.email); }
   b.disabled = false;
 };
