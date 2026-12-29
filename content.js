@@ -4,6 +4,11 @@ const CONTENT = {
  "youtube": "https://www.youtube.com/@teabeforedoom",
  "tiktok": "https://www.tiktok.com/@iluhafitua",
  "inbox": "",
+ "owner": {
+  "ru": "Коновалов Илья Михайлович",
+  "en": "Ilia Konovalov"
+ },
+ "address": "",
  "text": {
   "title": {
    "ru": "Илья Коновалов: сайты, мультики и игры",

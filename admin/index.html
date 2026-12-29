@@ -14,35 +14,40 @@
 <header class="bar">
   <h1>Управление сайтом</h1>
   <nav id="tabs" aria-label="Разделы" hidden></nav>
-  <p class="right"><a href="../" target="_blank">Открыть сайт</a><button id="out" type="button" hidden>Выйти</button></p>
+  <p class="right"><a href="../" target="_blank" aria-label="Открыть сайт">Сайт</a><button id="out" class="quiet" type="button" hidden>Выйти</button></p>
 </header>
 
 <main id="main">
   <form id="login">
     <h2>Вход</h2>
     <div id="by-key" class="group">
-      <p>Вход открывает ключ GitHub, который вы создаёте сами и только для этого сайта. На каждом устройстве он нужен один раз, дальше хватит вашего кода.</p>
-      <ol>
-        <li><a id="newkey" target="_blank" rel="noopener">Откройте страницу создания ключа</a>. Если GitHub попросит войти, войдите как <b>iluhafitua</b>: нужная страница откроется следом. Название, срок и права уже заполнены. <button class="quiet" id="copykey" type="button">Не открывается? Скопировать адрес</button></li>
-        <li>В блоке <b lang="en">Repository access</b> выберите <b lang="en">Only select repositories</b> и отметьте <b>iluhafitua.github.io</b>.</li>
-        <li>Внизу нажмите <b lang="en">Generate token</b> и скопируйте ключ. Он начинается с <b>github_pat_</b>. Никому его не присылайте.</li>
-        <li>Вставьте ключ сюда и придумайте код.</li>
-      </ol>
       <label>Ключ GitHub<input id="key" type="password" autocomplete="off"></label>
-      <label>Код для входа, от 6 цифр<input id="newcode" type="password" inputmode="numeric" pattern="[0-9]{6,}" title="Не меньше 6 цифр" autocomplete="off"></label>
-      <p class="hint">Код запомнит только это устройство. На чужом оставьте поле пустым.</p>
+      <label>Придумайте код, от 6 цифр<input id="newcode" type="password" inputmode="numeric" pattern="[0-9]{6,}" title="Не меньше 6 цифр" autocomplete="off"></label>
+      <p class="hint">Ключ нужен на каждом устройстве один раз, дальше хватит кода. На чужом устройстве код не задавайте.</p>
     </div>
     <div id="by-code" class="group" hidden>
       <label>Код<input id="code" type="password" inputmode="numeric" autocomplete="off"></label>
     </div>
-    <p class="acts"><button class="main">Войти</button><button class="quiet" id="use-key" type="button" hidden>Сменить код или ключ</button></p>
     <p class="note" id="login-note" role="alert"></p>
+    <p class="acts"><button class="main">Войти</button><button class="quiet" id="use-key" type="button" hidden>Сменить код или ключ</button></p>
+    <details id="how">
+      <summary>Первый раз? Как получить ключ</summary>
+      <div class="fields">
+        <ol>
+          <li><a id="newkey" target="_blank" rel="noopener">Откройте страницу создания ключа</a> и войдите как <b>iluhafitua</b>. Название, срок и права уже заполнены. <button class="quiet" id="copykey" type="button">Не открывается? Скопировать адрес</button></li>
+          <li>В блоке <b lang="en">Repository access</b> выберите <b lang="en">Only select repositories</b> и отметьте <b>iluhafitua.github.io</b>.</li>
+          <li>Внизу нажмите <b lang="en">Generate token</b> и скопируйте ключ. Он начинается с <b>github_pat_</b>. Никому его не присылайте.</li>
+        </ol>
+      </div>
+    </details>
   </form>
-  <div id="view"></div>
+  <div id="lang" role="group" aria-label="Язык текстов" hidden><button type="button" value="ru" aria-pressed="true">Русский</button><button type="button" value="en" aria-pressed="false">English</button></div>
+  <div id="view" data-lang="ru"></div>
 </main>
 
 <footer id="save" hidden>
   <p id="save-note" role="status"></p>
+  <button class="quiet" type="button" id="undo">Отменить</button>
   <button class="main" type="button" id="publish">Опубликовать</button>
 </footer>
 <script src="core.js"></script>

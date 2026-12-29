@@ -31,7 +31,7 @@ function handle(d) {
     if (n >= 30) return { ok: false, error: 'busy' }; // не больше 30 заявок в час, защита от спама
     cache.put('leads', String(n + 1), 3600);
     leads.appendRow([new Date(), ...row.map(TEXT)]);
-    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Заявка с сайта: ' + row[0].replace(/\s+/g, ' '), `${row[2]}\n\n${row[3]}\n\nОтветить: ${row[1]}`); } catch (x) { console.error(x); } // заявка уже в таблице
+    try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Новая заявка с сайта', 'Она в таблице: ' + book.getUrl()); } catch (x) { console.error(x); } // заявка уже в таблице; данных клиента в письме нет намеренно
     return { ok: true };
   }
   if (d.do === 'read') {
@@ -41,7 +41,7 @@ function handle(d) {
     const days = {}, from = {}, screens = {}, add = (o, k) => { o[k] = (o[k] || 0) + 1; };
     // shortcut: читает весь лист визитов, при сотнях тысяч строк станет медленно, тогда чистить старые
     for (const [t, f, , s] of rows(visits)) if (new Date(t) >= since) { add(days, day(t)); add(from, f || 'напрямую'); add(screens, s); }
-    return { ok: true, today: day(Date.now()), sheet: book.getUrl(), days, from, screens, leads: rows(leads).slice(-200).reverse().map(([t, name, contact, kind, message]) => ({ at: new Date(t).toISOString(), name: String(name), contact: String(contact), kind: String(kind), message: String(message) })) };
+    return { ok: true, today: day(Date.now()), sheet: book.getUrl(), days, from, screens, leads: rows(leads).filter(([t]) => new Date(t) >= Date.now() - 7 * 864e5).slice(-200).reverse().map(([t, name, contact, kind, message]) => ({ at: new Date(t).toISOString(), name: String(name), contact: String(contact), kind: String(kind), message: String(message) })) };
   }
   return { ok: false, error: 'unknown' };
 }

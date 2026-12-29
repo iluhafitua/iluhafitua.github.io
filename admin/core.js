@@ -4,6 +4,8 @@ const parse = s => JSON.parse(s.slice(s.indexOf('const CONTENT = ') + 16).trim()
 const print = d => HEAD + JSON.stringify(d, null, 1) + ';\n';
 const works = d => [...d.sites, ...d.films, ...d.episodes];
 const mediaOf = d => new Set(works(d).flatMap(o => [o.clip, o.poster, o.shot]).filter(Boolean));
+const pairs = d => [d.owner, ...Object.values(d.text), ...works(d).flatMap(o => [o.name, o.lead, o.about])].filter(Boolean); // every text in two languages
+const isStale = (t, site = { ru: '', en: '' }) => t.ru !== site.ru && t.en === site.en; // the Russian text has changed, the English one has not
 const isHttps = s => { try { return new URL(s).protocol === 'https:'; } catch { return false; } };
 
 // What stops the page from being published, in words the owner can act on

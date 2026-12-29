@@ -95,6 +95,7 @@ video,canvas,iframe{display:block;border:0}
 
 .end h2{max-width:10.5em;font-size:clamp(34px,min(4.9vw,9vh),92px)}
 .end .lead{max-width:min(34em,44vw)}
+.end>.legal{position:absolute;left:var(--pad);bottom:4px;padding:7px 0}
 .end .say{position:relative;gap:clamp(14px,2.6vh,28px)}
 .doom,.spark{filter:drop-shadow(0 0 14px var(--neon))}
 .doom{position:absolute;width:min(44vw,74vh);aspect-ratio:1;right:-4vw;top:-8vh}
@@ -132,6 +133,13 @@ video,canvas,iframe{display:block;border:0}
 #ask .trap{position:absolute;left:-9999px}
 #ask .fine{font-size:.85em;line-height:1.4}
 #ask-note:empty{display:none}#ask-note{font-weight:700}
+
+/* legal.html: one language at a time, German unless the link says otherwise */
+.paper{max-width:46em;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(20px,5vw,40px) 80px}
+.paper nav{display:flex;flex-wrap:wrap;gap:4px 24px;font-weight:700}.paper nav a{padding:10px 0;text-decoration-color:var(--neon)}
+.paper section{display:none}.paper section:target,.paper main:not(:has(:target)) #de{display:grid;gap:12px}
+.paper h1{font-size:clamp(28px,6vw,48px);margin-top:36px}.paper h2{font-size:clamp(19px,3vw,24px);line-height:1.2;margin-top:18px}
+.who{display:grid;justify-items:start;font-weight:700;white-space:pre-line}
 
 /* ---- assembly. .fx is on <html> unless the visitor asked for less motion; .in is on the slide in view ----
    The heading and the slide's main object move together, the text follows, the live site shows once its frame is built.

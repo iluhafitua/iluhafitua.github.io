@@ -4,14 +4,14 @@ const C = CONTENT;
 // ---- words of the interface; everything else comes from content.js ----
 const S = {
   ru: { rail: 'Слайды', start: 'Начало', eps: 'Серии', gmlabel: 'Игра: Пип уворачивается от падающих камней', open: 'Открыть сайт', openapp: 'Открыть приложение', copy: 'Скопировать адрес', copied: 'Адрес скопирован',
-    play: 'Включить', pause: 'Пауза', go: 'Играть', again: 'Ещё раз', cont: 'Продолжить', chance: 'Шанс выжить', eras: ['Помпеи, 79 год', '«Титаник», 1912', 'Последний день динозавров'],
+    legal: 'Impressum и защита данных', play: 'Включить', pause: 'Пауза', go: 'Играть', again: 'Ещё раз', cont: 'Продолжить', chance: 'Шанс выжить', eras: ['Помпеи, 79 год', '«Титаник», 1912', 'Последний день динозавров'],
     youtube: 'Смотреть на YouTube', tiktok: 'Смотреть в TikTok', watch: 'Смотреть', soon: 'Скоро премьера', on: 'Премьера ',
     ask: 'Оставить заявку', fname: 'Как вас зовут', fcontact: 'Куда ответить: почта, Telegram или телефон', fkind: 'Что нужно', ksite: 'Сайт', kfilm: 'Мультик', kgame: 'Игра', kother: 'Другое', fmessage: 'Расскажите о задаче', send: 'Отправить заявку', close: 'Закрыть',
     fine: 'Имя, контакт и сообщение сохраняются в Google Таблице автора сайта и нужны только для ответа вам. Попросите, и они будут удалены.', sending: 'Отправляю…', sent: 'Заявка отправлена. Ответ придёт на указанный контакт.', failed: m => `Не отправилось. Напишите на ${m}, текст останется здесь.`,
     finemail: 'Откроется ваша почта с готовым письмом, останется его отправить. Сам сайт ничего не сохраняет.', sendmail: 'Подготовить письмо', mailed: m => `Письмо ждёт в вашей почтовой программе. Если она не открылась, напишите на ${m}: текст останется здесь.`,
     secs: n => `${n} ${{ one: 'секунду', few: 'секунды' }[new Intl.PluralRules('ru').select(n)] ?? 'секунд'}`, end: n => `Пип прожил ${n}`, best: n => `Рекорд: ${n}` },
   en: { rail: 'Slides', start: 'Start', eps: 'Episodes', gmlabel: 'Game: Pip dodges falling rocks', open: 'Open the site', openapp: 'Open the app', copy: 'Copy the address', copied: 'Address copied',
-    play: 'Play', pause: 'Pause', go: 'Play', again: 'Play again', cont: 'Continue', chance: 'Chance to survive', eras: ['Pompeii, 79 AD', 'Titanic, 1912', 'The last day of the dinosaurs'],
+    legal: 'Legal notice and privacy', play: 'Play', pause: 'Pause', go: 'Play', again: 'Play again', cont: 'Continue', chance: 'Chance to survive', eras: ['Pompeii, 79 AD', 'Titanic, 1912', 'The last day of the dinosaurs'],
     youtube: 'Watch on YouTube', tiktok: 'Watch on TikTok', watch: 'Watch', soon: 'Coming soon', on: 'Premieres on ',
     ask: 'Send a request', fname: 'Your name', fcontact: 'Where to reply: email, Telegram or phone', fkind: 'What you need', ksite: 'Website', kfilm: 'Cartoon', kgame: 'Game', kother: 'Something else', fmessage: 'Tell me about the job', send: 'Send the request', close: 'Close',
     fine: 'Your name, contact and message are kept in the site author’s Google Sheet and used only to reply to you. Ask, and they will be deleted.', sending: 'Sending…', sent: 'Request sent. The reply will come to the contact you gave.', failed: m => `It did not go through. Write to ${m}, your text stays here.`,
@@ -97,6 +97,7 @@ $('.rail').append(...slides.map(s => { const a = make('a'); a.href = '#' + s.id;
 function setLang(l) {
   lang = l; tr = S[l]; document.documentElement.lang = l; document.title = L(C.text.title);
   $$('[data-t]').forEach(e => rich(e, L(C.text[e.dataset.t]))); $$('[data-split]').forEach(e => split(e, L(C.text[e.dataset.split]))); $$('[data-u]').forEach(e => { e.textContent = tr[e.dataset.u]; });
+  $$('.legal').forEach(a => { a.href = 'legal.html#' + l; a.textContent = tr.legal; });
   onLang.forEach(f => f());
   const b = $('.lang'); b.textContent = l === 'en' ? 'Русский' : 'English'; b.lang = b.dataset.lang = l === 'en' ? 'ru' : 'en';
   $('.rail').setAttribute('aria-label', tr.rail); $$('.rail a').forEach((a, i) => a.setAttribute('aria-label', slides[i].label())); $('#episodes')?.setAttribute('aria-label', tr.eps); $('#arcade').setAttribute('aria-label', tr.gmlabel);
