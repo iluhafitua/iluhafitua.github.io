@@ -22,6 +22,16 @@ function problems(d) {
   return [...new Set(out)];
 }
 
+// The GitHub key stays on this device, locked with the owner's short code. The code itself is stored nowhere, least of all here: this file is public.
+// shortcut: a 6-digit code stops a person at this device, not someone who copies the browser's storage and tries every code; if that happens, revoke the key on GitHub
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const lockKey = async (code, salt) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 5e6 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+async function lock(key, code) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  return { salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockKey(code, salt), new TextEncoder().encode(key)))) };
+}
+const unlock = async (box, code) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await lockKey(code, unb64(box.salt)), unb64(box.data))); // throws on a wrong code
+
 // One commit with the new content.js, new files and without the files nothing uses any more.
 // `head` is the commit the owner was editing: if the site has changed since, GitHub refuses and nothing is lost.
 async function commit(gh, head, before, after, blobs) {

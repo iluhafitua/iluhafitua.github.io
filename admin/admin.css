@@ -28,7 +28,6 @@ button:disabled{opacity:.5;cursor:default}
 main{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,48px)}
 #login{max-width:640px;display:grid;gap:16px}
 ol{padding-left:22px;display:grid;gap:8px}
-.gone{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .note:empty{display:none}.note{color:var(--red);font-weight:700}
 .hint{color:var(--soft);font-size:15px}
 

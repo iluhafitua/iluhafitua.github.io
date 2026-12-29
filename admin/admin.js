@@ -25,9 +25,27 @@ async function open() {
   try { inbox = (await gh('/actions/variables/INBOX_KEY')).value; } catch (e) { if (![403, 404].includes(e.status)) throw e; inbox = ''; }
   sessionStorage.setItem('gh', token); $('#login').hidden = true; $('#tabs').hidden = $('#out').hidden = false; draw();
 }
+const saved = { get: () => JSON.parse(localStorage.getItem('admin-lock')), set: o => localStorage.setItem('admin-lock', JSON.stringify(o)), drop: () => localStorage.removeItem('admin-lock') };
+const askFor = way => { for (const w of ['key', 'code']) $('#by-' + w).hidden = w !== way; $('#use-key').hidden = way === 'key'; $('#' + way).focus(); };
+$('#use-key').onclick = () => { $('#login-note').textContent = ''; askFor('key'); };
+async function byCode() {
+  const box = saved.get();
+  try { token = await unlock(box, $('#code').value.trim()); }
+  catch {
+    const left = 4 - (box.wrong || 0); $('#code').value = '';
+    if (left) { saved.set({ ...box, wrong: 5 - left }); throw Error(`Неверный код. Осталось попыток: ${left}.`); }
+    saved.drop(); askFor('key'); throw Error('Пять неверных попыток, код на этом устройстве сброшен. Войдите ключом GitHub и задайте код заново.');
+  }
+  try { await open(); } catch (x) { if (x.status === 401) { saved.drop(); askFor('key'); } throw x; } // the key has expired or was revoked
+  delete box.wrong; saved.set(box);
+}
+async function byKey() {
+  token = $('#key').value.trim(); if (!/^\w+$/.test(token)) throw Error('Это не ключ GitHub: он начинается с github_pat_ и состоит из латинских букв и цифр.');
+  await open(); const code = $('#newcode').value.trim(); if (code) saved.set(await lock(token, code));
+}
 $('#login').onsubmit = async e => {
-  e.preventDefault(); const b = $('#login .main'), n = $('#login-note'); token = $('#key').value.trim(); n.textContent = ''; b.disabled = true;
-  try { if (!/^\w+$/.test(token)) throw Error('Это не ключ GitHub: он начинается с github_pat_ и состоит из латинских букв и цифр.'); await open(); $('#key').value = ''; } catch (x) { n.textContent = x.message; } b.disabled = false;
+  e.preventDefault(); const b = $('#login .main'), n = $('#login-note'); n.textContent = ''; b.disabled = true;
+  try { await ($('#by-key').hidden ? byCode : byKey)(); $('#key').value = $('#newcode').value = $('#code').value = ''; } catch (x) { n.textContent = x.message; } b.disabled = false;
 };
 const dirty = () => data && print(data) !== print(was);
 const touch = () => { $('#save').hidden = !dirty(); $('#publish').disabled = false; saveNote.textContent = 'Есть изменения, которых пока нет на сайте.'; };
@@ -152,4 +170,5 @@ async function draw(now) {
   if (kids.then) { view.replaceChildren(h('p', {}, 'Загружаю…')); try { kids = await kids; } catch (x) { kids = [h('p', { className: 'note' }, x.message), h('p', {}, h('button', { type: 'button', onclick: () => draw() }, 'Попробовать ещё раз'))]; } if (mine !== turn) return; }
   view.replaceChildren(...kids); if (now) view.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
 }
+if (saved.get()) askFor('code');
 if (token) open().catch(x => { sessionStorage.removeItem('gh'); $('#login-note').textContent = x.message; });

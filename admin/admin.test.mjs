@@ -3,7 +3,7 @@ import assert from 'node:assert'; import fs from 'node:fs'; import vm from 'node
 const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 
 // ---- content.js ----
-const c = vm.createContext({ URL, JSON }); vm.runInContext(read('core.js') + ';globalThis.A={parse,print,problems,commit,mediaOf}', c);
+const c = vm.createContext({ URL, JSON, crypto, TextEncoder, TextDecoder, Uint8Array, atob, btoa }); vm.runInContext(read('core.js') + ';globalThis.A={parse,print,problems,commit,mediaOf,lock,unlock}', c);
 const { parse, print, problems, commit } = c.A, plain = x => JSON.parse(JSON.stringify(x)), src = read('../content.js'), site = () => parse(src);
 assert.equal(print(site()), src, 'reading and writing content.js changes nothing');
 assert.deepEqual(plain(problems(site())), [], 'the live content passes its own check');
@@ -19,6 +19,10 @@ assert.deepEqual(calls.map(x => x[0] + ' ' + x[1]), ['POST /git/blobs', 'GET /gi
 const tree = plain(calls[2][2]); assert.equal(tree.base_tree, 'BASE');
 assert.deepEqual(tree.tree.slice(1).map(t => [t.path, t.sha]), [['media/new.mp4', 'S1'], ['media/earth.mp4', null], ['media/moon.mp4', null], ['media/moon.jpg', null]], 'uploads what is used, removes what nothing uses');
 assert.deepEqual(plain(calls[3][2].parents), ['HEAD']); assert.equal(calls[4][2].force, false, 'never overwrites a newer version');
+
+// ---- the code that locks the GitHub key on a device ----
+const locked = await c.A.lock('github_pat_x1', '123456'); assert.ok(!JSON.stringify(locked).includes('github_pat')); assert.notEqual(locked.data, (await c.A.lock('github_pat_x1', '123456')).data);
+assert.equal(await c.A.unlock(locked, '123456'), 'github_pat_x1'); await assert.rejects(c.A.unlock(locked, '123457'));
 
 // ---- the Google Sheet script ----
 const sheet = () => { const v = []; return { v, appendRow: r => { v.push(r.map(x => typeof x === 'string' && x[0] === "'" ? x.slice(1) : x)); raw.push(r); }, getDataRange: () => ({ getValues: () => v }) }; };
